@@ -13,6 +13,7 @@ use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     auth::{auth_routes, session_routes},
+    categories::{admin_routes as category_admin_routes, category_routes},
     clients::client_routes,
     products::image_routes::{self, MAX_IMAGES},
     server::AppState,
@@ -41,6 +42,17 @@ pub fn router() -> Router<AppState> {
         .route(
             "/clients/me",
             get(client_routes::get_profile).put(client_routes::update_profile),
+        )
+        // Categories and products
+        .route(
+            "/categories",
+            get(category_routes::list_categories).post(category_admin_routes::create_category),
+        )
+        .route(
+            "/categories/{id}",
+            get(category_routes::get_category)
+                .put(category_admin_routes::update_category)
+                .delete(category_admin_routes::delete_category),
         )
         // Product images
         .route(

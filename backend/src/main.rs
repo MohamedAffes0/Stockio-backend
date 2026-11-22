@@ -1,4 +1,5 @@
 mod auth;
+mod categories;
 mod clients;
 mod errors;
 mod products;
