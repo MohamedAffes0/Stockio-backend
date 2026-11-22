@@ -1,55 +1,15 @@
+//! Creation and verification of the tokens.
+
 use std::env;
 
 use anyhow::{Context, ensure};
-use axum::{
-    extract::{FromRef, FromRequestParts},
-    http::{StatusCode, header::AUTHORIZATION, request::Parts},
-};
 use chrono::{Duration, Utc};
 use jsonwebtoken::{
     Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode, errors::Error,
 };
-use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
 
-/// Values of the `users.role` column.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "lowercase")]
-pub enum Role {
-    Admin,
-    Client,
-    Carrier,
-}
-
-impl TryFrom<String> for Role {
-    type Error = String;
-
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        match value.as_str() {
-            "admin" => Ok(Self::Admin),
-            "client" => Ok(Self::Client),
-            "carrier" => Ok(Self::Carrier),
-            other => Err(format!("unknown role: {other}")),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum TokenType {
-    Access,
-    Refresh,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Claims {
-    /// `users.id` of the token owner.
-    pub sub: i64,
-    pub role: Role,
-    pub exp: i64,
-    pub iat: i64,
-    pub token_type: TokenType,
-}
+use super::models::{Claims, TokenType};
+use crate::users::models::Role;
 
 #[derive(Clone)]
 pub struct JwtService {
@@ -120,48 +80,6 @@ impl JwtService {
             .ok()
             .map(|data| data.claims)
             .filter(|claims| claims.token_type == expected)
-    }
-}
-
-/// User authenticated by an access token: add it to a handler's parameters
-/// to protect the route.
-#[derive(Debug)]
-pub struct AuthenticatedUser {
-    pub user_id: i64,
-    pub role: Role,
-}
-
-impl AuthenticatedUser {
-    /// `403` if the user does not have the requested role.
-    pub fn require(&self, role: Role) -> Result<(), StatusCode> {
-        if self.role == role {
-            Ok(())
-        } else {
-            Err(StatusCode::FORBIDDEN)
-        }
-    }
-}
-
-impl<S> FromRequestParts<S> for AuthenticatedUser
-where
-    JwtService: FromRef<S>,
-    S: Send + Sync,
-{
-    type Rejection = StatusCode;
-
-    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
-        let jwt = JwtService::from_ref(state);
-        parts
-            .headers
-            .get(AUTHORIZATION)
-            .and_then(|value| value.to_str().ok())
-            .and_then(|value| value.strip_prefix("Bearer "))
-            .and_then(|token| jwt.verify(token, TokenType::Access))
-            .map(|claims| Self {
-                user_id: claims.sub,
-                role: claims.role,
-            })
-            .ok_or(StatusCode::UNAUTHORIZED)
     }
 }
 
