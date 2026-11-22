@@ -3,7 +3,7 @@ mod routes;
 mod server;
 
 use auth::jwt::JwtService;
-use server::{AppState, db};
+use server::{AppState, db, seed};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -12,6 +12,12 @@ async fn main() -> anyhow::Result<()> {
 
     // Initialize the database connection pool
     let pool = db::init_pool().await?;
+
+    // Create the missing tables
+    db::run_migrations(&pool).await?;
+
+    // Create the first admin if none exists
+    seed::ensure_first_admin(&pool).await?;
 
     // Initialize the JWT service
     let jwt = JwtService::from_env()?;

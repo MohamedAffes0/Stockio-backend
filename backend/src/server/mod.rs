@@ -1,4 +1,5 @@
 pub mod db;
+pub mod seed;
 
 use std::env;
 

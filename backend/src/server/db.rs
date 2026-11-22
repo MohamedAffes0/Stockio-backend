@@ -14,3 +14,11 @@ pub async fn init_pool() -> anyhow::Result<PgPool> {
         .await
         .context("failed to connect to PostgreSQL")
 }
+
+/// Applies the migrations of `migrations/` that are not applied yet.
+pub async fn run_migrations(pool: &PgPool) -> anyhow::Result<()> {
+    sqlx::migrate!()
+        .run(pool)
+        .await
+        .context("failed to run the database migrations")
+}
