@@ -12,6 +12,7 @@ use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     auth::{auth_routes, session_routes},
+    clients::client_routes,
     server::AppState,
     users::{account_routes, user_routes},
 };
@@ -30,6 +31,11 @@ pub fn router() -> Router<AppState> {
         .route("/auth/refresh", post(session_routes::refresh_token))
         .route("/auth/logout", post(session_routes::logout))
         .route("/auth/me", get(session_routes::get_current_user))
+        // Client profile
+        .route(
+            "/clients/me",
+            get(client_routes::get_profile).put(client_routes::update_profile),
+        )
         // Users
         .route(
             "/users",

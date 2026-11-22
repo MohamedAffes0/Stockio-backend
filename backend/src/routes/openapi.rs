@@ -6,6 +6,7 @@ use utoipa::{
 use super::health_routes;
 use crate::{
     auth::{auth_routes, session_routes},
+    clients::client_routes,
     users::{account_routes, user_routes},
 };
 
@@ -20,6 +21,8 @@ use crate::{
         session_routes::refresh_token,
         session_routes::logout,
         session_routes::get_current_user,
+        client_routes::get_profile,
+        client_routes::update_profile,
         user_routes::list_users,
         user_routes::create_user,
         user_routes::get_user,

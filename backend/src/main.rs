@@ -1,4 +1,5 @@
 mod auth;
+mod clients;
 mod errors;
 mod routes;
 mod server;
