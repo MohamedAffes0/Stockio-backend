@@ -3,10 +3,12 @@ mod clients;
 mod errors;
 mod routes;
 mod server;
+mod storage;
 mod users;
 
 use auth::jwt::JwtService;
 use server::{AppState, db, seed};
+use storage::local::LocalStorage;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -25,5 +27,8 @@ async fn main() -> anyhow::Result<()> {
     // Initialize the JWT service
     let jwt = JwtService::from_env()?;
 
-    server::run(AppState { pool, jwt }).await
+    // Uploaded images are kept on disk
+    let storage = LocalStorage::from_env();
+
+    server::run(AppState { pool, jwt, storage }).await
 }
