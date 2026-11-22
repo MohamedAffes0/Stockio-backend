@@ -5,12 +5,16 @@ mod openapi;
 
 use axum::{
     Router,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
-use crate::{auth::auth_routes, server::AppState};
+use crate::{
+    auth::{auth_routes, session_routes},
+    server::AppState,
+    users::{account_routes, user_routes},
+};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -21,8 +25,21 @@ pub fn router() -> Router<AppState> {
         // Health
         .route("/health", get(health_routes::health))
         // Authentication
+        .route("/auth/register", post(auth_routes::register))
         .route("/auth/login", post(auth_routes::login))
-        .route("/auth/refresh", post(auth_routes::refresh_token))
-        .route("/auth/logout", post(auth_routes::logout))
-        .route("/auth/me", get(auth_routes::get_current_user))
+        .route("/auth/refresh", post(session_routes::refresh_token))
+        .route("/auth/logout", post(session_routes::logout))
+        .route("/auth/me", get(session_routes::get_current_user))
+        // Users
+        .route(
+            "/users",
+            get(user_routes::list_users).post(user_routes::create_user),
+        )
+        .route(
+            "/users/{id}",
+            get(user_routes::get_user)
+                .put(account_routes::update_user)
+                .delete(account_routes::delete_user),
+        )
+        .route("/users/{id}/password", put(account_routes::change_password))
 }

@@ -1,0 +1,145 @@
+//! SQL queries on the accounts.
+
+use sqlx::{PgConnection, PgPool};
+
+use super::models::{Role, UserProfile, VehicleType};
+use crate::auth::models::Credentials;
+
+pub async fn find_profile(pool: &PgPool, id: i64) -> sqlx::Result<Option<UserProfile>> {
+    sqlx::query_as("SELECT id, email, full_name, phone, role FROM users WHERE id = $1")
+        .bind(id)
+        .fetch_optional(pool)
+        .await
+}
+
+/// Data needed to check a login.
+pub async fn find_credentials(pool: &PgPool, email: &str) -> sqlx::Result<Option<Credentials>> {
+    sqlx::query_as("SELECT id, password_hash, role FROM users WHERE email = $1")
+        .bind(email)
+        .fetch_optional(pool)
+        .await
+}
+
+/// One page of users ordered by id, optionally restricted to a role.
+pub async fn list(
+    pool: &PgPool,
+    role: Option<Role>,
+    limit: i64,
+    offset: i64,
+) -> sqlx::Result<Vec<UserProfile>> {
+    sqlx::query_as(
+        "SELECT id, email, full_name, phone, role FROM users
+            WHERE $1::text IS NULL OR role = $1
+            ORDER BY id LIMIT $2 OFFSET $3",
+    )
+    .bind(role.map(Role::as_str))
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn count(pool: &PgPool, role: Option<Role>) -> sqlx::Result<i64> {
+    sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE $1::text IS NULL OR role = $1")
+        .bind(role.map(Role::as_str))
+        .fetch_one(pool)
+        .await
+}
+
+/// Inserts an account, with its empty `clients` row for a client.
+/// Call it in a transaction so that both rows are created together.
+pub async fn insert(
+    conn: &mut PgConnection,
+    email: &str,
+    password_hash: &str,
+    role: Role,
+    full_name: &str,
+    phone: Option<&str>,
+) -> sqlx::Result<UserProfile> {
+    let created: UserProfile = sqlx::query_as(
+        "INSERT INTO users (email, password_hash, role, full_name, phone)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING id, email, full_name, phone, role",
+    )
+    .bind(email)
+    .bind(password_hash)
+    .bind(role.as_str())
+    .bind(full_name)
+    .bind(phone)
+    .fetch_one(&mut *conn)
+    .await?;
+
+    if role == Role::Client {
+        sqlx::query("INSERT INTO clients (user_id) VALUES ($1)")
+            .bind(created.id)
+            .execute(conn)
+            .await?;
+    }
+    Ok(created)
+}
+
+pub async fn insert_carrier(
+    conn: &mut PgConnection,
+    user_id: i64,
+    company_name: &str,
+    vehicle_type: VehicleType,
+    zone: Option<&str>,
+) -> sqlx::Result<()> {
+    sqlx::query(
+        "INSERT INTO carriers (user_id, company_name, vehicle_type, zone)
+            VALUES ($1, $2, $3, $4::governorate)",
+    )
+    .bind(user_id)
+    .bind(company_name)
+    .bind(vehicle_type.as_str())
+    .bind(zone)
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Returns `None` if the user does not exist.
+pub async fn update(
+    pool: &PgPool,
+    id: i64,
+    email: &str,
+    full_name: &str,
+    phone: Option<&str>,
+) -> sqlx::Result<Option<UserProfile>> {
+    sqlx::query_as(
+        "UPDATE users SET email = $2, full_name = $3, phone = $4 WHERE id = $1
+            RETURNING id, email, full_name, phone, role",
+    )
+    .bind(id)
+    .bind(email)
+    .bind(full_name)
+    .bind(phone)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn find_password_hash(pool: &PgPool, id: i64) -> sqlx::Result<Option<String>> {
+    sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1")
+        .bind(id)
+        .fetch_optional(pool)
+        .await
+}
+
+/// Returns `false` if the user does not exist.
+pub async fn set_password_hash(pool: &PgPool, id: i64, hash: &str) -> sqlx::Result<bool> {
+    let result = sqlx::query("UPDATE users SET password_hash = $2 WHERE id = $1")
+        .bind(id)
+        .bind(hash)
+        .execute(pool)
+        .await?;
+    Ok(result.rows_affected() == 1)
+}
+
+/// Returns `false` if the user does not exist.
+pub async fn delete(pool: &PgPool, id: i64) -> sqlx::Result<bool> {
+    let result = sqlx::query("DELETE FROM users WHERE id = $1")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(result.rows_affected() == 1)
+}

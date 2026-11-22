@@ -1,6 +1,8 @@
 mod auth;
+mod errors;
 mod routes;
 mod server;
+mod users;
 
 use auth::jwt::JwtService;
 use server::{AppState, db, seed};
