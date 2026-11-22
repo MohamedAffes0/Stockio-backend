@@ -5,7 +5,8 @@ mod openapi;
 
 use axum::{
     Router,
-    routing::{get, post, put},
+    extract::DefaultBodyLimit,
+    routing::{delete, get, post, put},
 };
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -13,11 +14,16 @@ use utoipa_swagger_ui::SwaggerUi;
 use crate::{
     auth::{auth_routes, session_routes},
     clients::client_routes,
+    products::image_routes::{self, MAX_IMAGES},
     server::AppState,
+    storage::upload::MAX_FILE_SIZE,
     users::{account_routes, user_routes},
 };
 
 pub fn router() -> Router<AppState> {
+    // A full upload, plus 1 MB for the multipart headers.
+    let upload_limit = DefaultBodyLimit::max(MAX_IMAGES * MAX_FILE_SIZE + 1024 * 1024);
+
     Router::new()
         // API documentation
         .merge(
@@ -35,6 +41,17 @@ pub fn router() -> Router<AppState> {
         .route(
             "/clients/me",
             get(client_routes::get_profile).put(client_routes::update_profile),
+        )
+        // Product images
+        .route(
+            "/products/{id}/images",
+            get(image_routes::list_images)
+                .post(image_routes::upload_images)
+                .layer(upload_limit),
+        )
+        .route(
+            "/products/{id}/images/{file}",
+            delete(image_routes::delete_image),
         )
         // Users
         .route(
