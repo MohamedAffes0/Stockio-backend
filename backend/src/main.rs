@@ -1,6 +1,7 @@
 mod auth;
 mod clients;
 mod errors;
+mod products;
 mod routes;
 mod server;
 mod storage;

@@ -7,6 +7,7 @@ use super::health_routes;
 use crate::{
     auth::{auth_routes, session_routes},
     clients::client_routes,
+    products::image_routes,
     users::{account_routes, user_routes},
 };
 
@@ -23,6 +24,9 @@ use crate::{
         session_routes::get_current_user,
         client_routes::get_profile,
         client_routes::update_profile,
+        image_routes::list_images,
+        image_routes::upload_images,
+        image_routes::delete_image,
         user_routes::list_users,
         user_routes::create_user,
         user_routes::get_user,
