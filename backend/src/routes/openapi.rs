@@ -4,7 +4,10 @@ use utoipa::{
 };
 
 use super::health_routes;
-use crate::auth::auth_routes;
+use crate::{
+    auth::{auth_routes, session_routes},
+    users::{account_routes, user_routes},
+};
 
 /// OpenAPI description of the API: list every documented handler here.
 #[derive(OpenApi)]
@@ -12,10 +15,17 @@ use crate::auth::auth_routes;
     info(title = "Stockio API"),
     paths(
         health_routes::health,
+        auth_routes::register,
         auth_routes::login,
-        auth_routes::refresh_token,
-        auth_routes::logout,
-        auth_routes::get_current_user,
+        session_routes::refresh_token,
+        session_routes::logout,
+        session_routes::get_current_user,
+        user_routes::list_users,
+        user_routes::create_user,
+        user_routes::get_user,
+        account_routes::update_user,
+        account_routes::change_password,
+        account_routes::delete_user,
     ),
     modifiers(&BearerAuth)
 )]
