@@ -38,6 +38,9 @@ services:
       ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+    volumes:
+      - uploads:/app/uploads
 
 volumes:
   db-data:
+  uploads:

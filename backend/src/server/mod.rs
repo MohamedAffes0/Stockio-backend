@@ -5,16 +5,17 @@ use std::env;
 
 use axum::extract::FromRef;
 use sqlx::PgPool;
-use tower_http::trace::TraceLayer;
+use tower_http::{services::ServeDir, trace::TraceLayer};
 use tracing_subscriber::EnvFilter;
 
-use crate::{auth::jwt::JwtService, routes};
+use crate::{auth::jwt::JwtService, routes, storage::local::LocalStorage};
 
 /// State shared by all route handlers.
 #[derive(Clone, FromRef)]
 pub struct AppState {
     pub pool: PgPool,
     pub jwt: JwtService,
+    pub storage: LocalStorage,
 }
 
 /// Sets up logging; `RUST_LOG` overrides the default filter.
@@ -31,6 +32,7 @@ pub async fn run(state: AppState) -> anyhow::Result<()> {
     let bind_addr = env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:3000".into());
 
     let app = routes::router()
+        .nest_service("/uploads", ServeDir::new(state.storage.root()))
         .layer(TraceLayer::new_for_http())
         .with_state(state);
 
