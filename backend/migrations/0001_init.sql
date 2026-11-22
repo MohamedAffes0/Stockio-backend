@@ -77,7 +77,8 @@ CREATE TABLE IF NOT EXISTS products (
     category_id INTEGER NOT NULL REFERENCES categories (id),
     brand TEXT,
     description TEXT,
-    image_url TEXT,
+    -- URLs of the product images, main one first.
+    images TEXT[] NOT NULL DEFAULT '{}' CHECK (cardinality(images) <= 10),
     unit_price NUMERIC(10,3) NOT NULL CHECK (unit_price >= 0),
     cost_price NUMERIC(10,3) NOT NULL CHECK (cost_price >= 0),
     is_perishable BOOLEAN NOT NULL DEFAULT FALSE,
