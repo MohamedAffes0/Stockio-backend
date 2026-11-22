@@ -3,6 +3,7 @@ use std::sync::LazyLock;
 use axum::{Json, extract::State, http::StatusCode};
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, PgPool};
+use utoipa::ToSchema;
 
 use super::{
     jwt::{AuthenticatedUser, JwtService, Role, TokenType},
@@ -14,18 +15,18 @@ use super::{
 static DUMMY_HASH: LazyLock<String> =
     LazyLock::new(|| password::hash("nonexistent-account").expect("Argon2 hashing failed"));
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct LoginRequest {
     pub email: String,
     pub password: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct RefreshTokenRequest {
     pub refresh_token: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct TokenResponse {
     pub access_token: String,
     pub refresh_token: String,
@@ -39,7 +40,7 @@ struct Credentials {
     role: Role,
 }
 
-#[derive(Serialize, FromRow)]
+#[derive(Serialize, FromRow, ToSchema)]
 pub struct UserProfile {
     pub id: i64,
     pub email: String,
@@ -55,6 +56,17 @@ fn internal_error(error: impl std::fmt::Display) -> StatusCode {
 }
 
 /// `POST /auth/login`: `{"email", "password"}` → tokens, or `401`.
+#[utoipa::path(
+    post,
+    path = "/auth/login",
+    tag = "Authentication",
+    request_body = LoginRequest,
+    responses(
+        (status = 200, description = "Access and refresh tokens", body = TokenResponse),
+        (status = 401, description = "Wrong email or password"),
+        (status = 500, description = "Internal error")
+    )
+)]
 pub async fn login(
     State(pool): State<PgPool>,
     State(jwt): State<JwtService>,
@@ -91,6 +103,17 @@ pub async fn login(
 }
 
 /// `POST /auth/refresh`: `{"refresh_token"}` → new access token, or `401`.
+#[utoipa::path(
+    post,
+    path = "/auth/refresh",
+    tag = "Authentication",
+    request_body = RefreshTokenRequest,
+    responses(
+        (status = 200, description = "New access token", body = TokenResponse),
+        (status = 401, description = "Invalid refresh token or deleted account"),
+        (status = 500, description = "Internal error")
+    )
+)]
 pub async fn refresh_token(
     State(pool): State<PgPool>,
     State(jwt): State<JwtService>,
@@ -114,11 +137,33 @@ pub async fn refresh_token(
 }
 
 /// `POST /auth/logout`: JWTs are stateless, the client deletes its tokens.
+#[utoipa::path(
+    post,
+    path = "/auth/logout",
+    tag = "Authentication",
+    security(("bearer_auth" = [])),
+    responses(
+        (status = 204, description = "Logged out"),
+        (status = 401, description = "Missing or invalid access token")
+    )
+)]
 pub async fn logout(_user: AuthenticatedUser) -> StatusCode {
     StatusCode::NO_CONTENT
 }
 
 /// `GET /auth/me`: profile of the logged-in user.
+#[utoipa::path(
+    get,
+    path = "/auth/me",
+    tag = "Authentication",
+    security(("bearer_auth" = [])),
+    responses(
+        (status = 200, description = "Profile", body = UserProfile),
+        (status = 401, description = "Missing or invalid access token"),
+        (status = 404, description = "Account no longer exists"),
+        (status = 500, description = "Internal error")
+    )
+)]
 pub async fn get_current_user(
     State(pool): State<PgPool>,
     user: AuthenticatedUser,
