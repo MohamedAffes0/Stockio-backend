@@ -57,6 +57,7 @@ pub fn router() -> Router<AppState> {
             get(category_routes::get_category)
                 .put(category_admin_routes::update_category)
                 .delete(category_admin_routes::delete_category),
+        )
         .route(
             "/products",
             get(product_routes::list_products).post(admin_routes::create_product),

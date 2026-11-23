@@ -1,7 +1,7 @@
 //! Protects the routes that require an access token.
 
 use axum::{
-    extract::{FromRef, FromRequestParts},
+    extract::{FromRef, FromRequestParts, OptionalFromRequestParts},
     http::{StatusCode, header::AUTHORIZATION, request::Parts},
 };
 
@@ -47,6 +47,28 @@ where
                 role: claims.role,
             })
             .ok_or(StatusCode::UNAUTHORIZED)
+    }
+}
+
+/// `Option<AuthenticatedUser>`: for public routes that show more to some users.
+/// Anonymous without the header, but an invalid token is still a `401`.
+impl<S> OptionalFromRequestParts<S> for AuthenticatedUser
+where
+    JwtService: FromRef<S>,
+    S: Send + Sync,
+{
+    type Rejection = StatusCode;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &S,
+    ) -> Result<Option<Self>, Self::Rejection> {
+        if !parts.headers.contains_key(AUTHORIZATION) {
+            return Ok(None);
+        }
+        <Self as FromRequestParts<S>>::from_request_parts(parts, state)
+            .await
+            .map(Some)
     }
 }
 
