@@ -127,6 +127,9 @@ CREATE TABLE IF NOT EXISTS orders (
         ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned')),
     ordered_at TIMESTAMPTZ NOT NULL,
     governorate governorate NOT NULL,
+    -- Empty for the orders of the sample data.
+    delivery_address TEXT,
+    delivery_phone TEXT,
     subtotal NUMERIC(12,3) NOT NULL,
     discount_total NUMERIC(12,3) NOT NULL DEFAULT 0,
     shipping_fee NUMERIC(10,3) NOT NULL DEFAULT 0,

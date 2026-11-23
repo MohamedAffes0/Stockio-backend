@@ -3,6 +3,7 @@ mod cart;
 mod categories;
 mod clients;
 mod errors;
+mod orders;
 mod products;
 mod routes;
 mod server;
@@ -10,6 +11,7 @@ mod storage;
 mod users;
 
 use auth::jwt::JwtService;
+use orders::shipping::ShippingRules;
 use server::{AppState, db, seed};
 use storage::local::LocalStorage;
 
@@ -33,5 +35,14 @@ async fn main() -> anyhow::Result<()> {
     // Uploaded images are kept on disk
     let storage = LocalStorage::from_env();
 
-    server::run(AppState { pool, jwt, storage }).await
+    // Shipping fee settings
+    let shipping = ShippingRules::from_env()?;
+
+    server::run(AppState {
+        pool,
+        jwt,
+        storage,
+        shipping,
+    })
+    .await
 }

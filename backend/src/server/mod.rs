@@ -8,7 +8,9 @@ use sqlx::PgPool;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 use tracing_subscriber::EnvFilter;
 
-use crate::{auth::jwt::JwtService, routes, storage::local::LocalStorage};
+use crate::{
+    auth::jwt::JwtService, orders::shipping::ShippingRules, routes, storage::local::LocalStorage,
+};
 
 /// State shared by all route handlers.
 #[derive(Clone, FromRef)]
@@ -16,6 +18,7 @@ pub struct AppState {
     pub pool: PgPool,
     pub jwt: JwtService,
     pub storage: LocalStorage,
+    pub shipping: ShippingRules,
 }
 
 /// Sets up logging; `RUST_LOG` overrides the default filter.
