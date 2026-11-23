@@ -16,6 +16,7 @@ use crate::{
     cart::{cart_routes, item_routes},
     categories::{admin_routes as category_admin_routes, category_routes},
     clients::client_routes,
+    orders::{checkout, order_routes, status_routes},
     products::{
         admin_routes,
         image_routes::{self, MAX_IMAGES},
@@ -57,6 +58,14 @@ pub fn router() -> Router<AppState> {
             "/cart/items/{product_id}",
             put(item_routes::set_item).delete(item_routes::remove_item),
         )
+        // Orders
+        .route(
+            "/orders",
+            get(order_routes::list_orders).post(checkout::create_order),
+        )
+        .route("/orders/{id}", get(order_routes::get_order))
+        .route("/orders/{id}/cancel", post(status_routes::cancel_order))
+        .route("/orders/{id}/status", put(status_routes::update_status))
         // Categories and products
         .route(
             "/categories",

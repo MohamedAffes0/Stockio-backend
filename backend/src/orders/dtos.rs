@@ -1,0 +1,48 @@
+//! Request and response bodies of the order routes.
+
+use serde::{Deserialize, Serialize};
+use utoipa::{IntoParams, ToSchema};
+
+use super::models::{Order, OrderItem, OrderStatus, PaymentMethod};
+
+#[derive(Deserialize, ToSchema)]
+pub struct CreateOrderRequest {
+    /// Delivery governorate; the one of the profile when omitted.
+    pub governorate: Option<String>,
+    /// Street, city and anything useful to the carrier (300 characters at most).
+    pub delivery_address: String,
+    /// Phone to call at delivery; the one of the account when omitted.
+    pub delivery_phone: Option<String>,
+    pub payment_method: PaymentMethod,
+    /// Public coupon, or personal coupon of the client.
+    pub coupon_code: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct UpdateStatusRequest {
+    pub status: OrderStatus,
+}
+
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct ListOrdersQuery {
+    pub status: Option<OrderStatus>,
+    /// Page size: 20 by default, 100 at most.
+    pub limit: Option<i64>,
+    /// Number of orders to skip.
+    pub offset: Option<i64>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct OrderList {
+    pub items: Vec<Order>,
+    /// Number of orders matching the filter, all pages included.
+    pub total: i64,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct OrderDetails {
+    #[serde(flatten)]
+    pub order: Order,
+    pub items: Vec<OrderItem>,
+}

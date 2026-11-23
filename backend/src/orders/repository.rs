@@ -1,0 +1,74 @@
+//! SQL queries reading the orders.
+
+use sqlx::PgPool;
+
+use super::models::{Order, OrderItem};
+
+/// An order with its coupon and its payment.
+macro_rules! select_order {
+    () => {
+        "SELECT o.id, o.client_id, o.status, o.ordered_at, o.governorate::text AS governorate,
+                o.delivery_address, o.delivery_phone,
+                o.subtotal, o.discount_total, o.shipping_fee, o.total, c.code AS coupon_code,
+                t.method AS payment_method, t.status AS payment_status
+            FROM orders o
+            LEFT JOIN coupons c ON c.id = o.coupon_id
+            LEFT JOIN LATERAL (SELECT method, status FROM transactions
+                WHERE order_id = o.id ORDER BY id DESC LIMIT 1) t ON TRUE "
+    };
+}
+
+/// `owner` restricts to the orders of one client.
+pub async fn find(pool: &PgPool, id: i64, owner: Option<i64>) -> sqlx::Result<Option<Order>> {
+    sqlx::query_as(concat!(
+        select_order!(),
+        "WHERE o.id = $1 AND ($2::bigint IS NULL OR o.client_id = $2)"
+    ))
+    .bind(id)
+    .bind(owner)
+    .fetch_optional(pool)
+    .await
+}
+
+/// One page of orders, most recent first.
+pub async fn list(
+    pool: &PgPool,
+    owner: Option<i64>,
+    status: Option<&str>,
+    limit: i64,
+    offset: i64,
+) -> sqlx::Result<Vec<Order>> {
+    sqlx::query_as(concat!(
+        select_order!(),
+        "WHERE ($1::bigint IS NULL OR o.client_id = $1) AND ($2::text IS NULL OR o.status = $2)
+            ORDER BY o.ordered_at DESC, o.id DESC LIMIT $3 OFFSET $4"
+    ))
+    .bind(owner)
+    .bind(status)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn count(pool: &PgPool, owner: Option<i64>, status: Option<&str>) -> sqlx::Result<i64> {
+    sqlx::query_scalar(
+        "SELECT COUNT(*) FROM orders
+            WHERE ($1::bigint IS NULL OR client_id = $1) AND ($2::text IS NULL OR status = $2)",
+    )
+    .bind(owner)
+    .bind(status)
+    .fetch_one(pool)
+    .await
+}
+
+pub async fn items(pool: &PgPool, order_id: i64) -> sqlx::Result<Vec<OrderItem>> {
+    sqlx::query_as(
+        "SELECT i.product_id, p.name, i.quantity, i.unit_price, i.discount_amount
+            FROM order_items i JOIN products p ON p.id = i.product_id
+            WHERE i.order_id = $1 ORDER BY i.product_id",
+    )
+    .bind(order_id)
+    .fetch_all(pool)
+    .await
+}
