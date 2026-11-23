@@ -1,4 +1,110 @@
-use utoipa::ToSchema;
+//! Request and response bodies of the product routes.
+
+use chrono::{DateTime, Utc};
+use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use utoipa::{IntoParams, ToSchema};
+
+use super::models::ProductRow;
+
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct ListProductsQuery {
+    /// Text searched in the name, the SKU and the brand, ignoring case.
+    pub q: Option<String>,
+    pub category_id: Option<i32>,
+    /// Page size: 20 by default, 100 at most.
+    pub limit: Option<i64>,
+    /// Number of products to skip.
+    pub offset: Option<i64>,
+}
+
+/// Whole product, used to create and to replace one. Images have their own routes.
+#[derive(Deserialize, ToSchema)]
+pub struct ProductInput {
+    pub sku: String,
+    pub name: String,
+    pub category_id: i32,
+    /// Omit or send `null` to leave empty.
+    pub brand: Option<String>,
+    /// Omit or send `null` to leave empty.
+    pub description: Option<String>,
+    /// Selling price in TND, 3 decimals at most.
+    #[schema(value_type = String, example = "4.950")]
+    pub unit_price: Decimal,
+    /// Purchase price in TND, 3 decimals at most.
+    #[schema(value_type = String, example = "3.500")]
+    pub cost_price: Decimal,
+    pub is_perishable: bool,
+    pub stock_quantity: i32,
+    pub reorder_point: i32,
+    pub supplier_lead_days: i16,
+    /// Inactive products are only visible to admins.
+    pub is_active: bool,
+}
+
+/// Fields that only admins receive.
+#[derive(Serialize, ToSchema)]
+pub struct Management {
+    #[schema(value_type = String)]
+    pub cost_price: Decimal,
+    pub stock_quantity: i32,
+    pub reorder_point: i32,
+    pub supplier_lead_days: i16,
+    pub is_active: bool,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct Product {
+    pub id: i64,
+    pub sku: String,
+    pub name: String,
+    pub category_id: i32,
+    pub brand: Option<String>,
+    pub description: Option<String>,
+    /// Image URLs, main one first.
+    pub images: Vec<String>,
+    #[schema(value_type = String)]
+    pub unit_price: Decimal,
+    pub is_perishable: bool,
+    pub in_stock: bool,
+    pub created_at: DateTime<Utc>,
+    #[serde(flatten)]
+    pub management: Option<Management>,
+}
+
+impl Product {
+    pub fn new(row: ProductRow, is_admin: bool) -> Self {
+        let management = is_admin.then_some(Management {
+            cost_price: row.cost_price,
+            stock_quantity: row.stock_quantity,
+            reorder_point: row.reorder_point,
+            supplier_lead_days: row.supplier_lead_days,
+            is_active: row.is_active,
+        });
+        Self {
+            id: row.id,
+            sku: row.sku,
+            name: row.name,
+            category_id: row.category_id,
+            brand: row.brand,
+            description: row.description,
+            images: row.images,
+            unit_price: row.unit_price,
+            is_perishable: row.is_perishable,
+            in_stock: row.stock_quantity > 0,
+            created_at: row.created_at,
+            management,
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct ProductList {
+    pub items: Vec<Product>,
+    /// Number of products matching the filters, all pages included.
+    pub total: i64,
+}
 
 /// Form of `POST /products/{id}/images` (documentation only).
 #[derive(ToSchema)]

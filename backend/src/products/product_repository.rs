@@ -1,0 +1,123 @@
+//! SQL queries on the products (images are in `repository.rs`).
+
+use sqlx::{PgExecutor, PgPool};
+
+use super::{dtos::ProductInput, models::ProductRow};
+
+macro_rules! columns {
+    () => {
+        "id, sku, name, category_id, brand, description, images, unit_price, cost_price, \
+            is_perishable, stock_quantity, reorder_point, supplier_lead_days, is_active, created_at"
+    };
+}
+
+/// `$1`: search pattern, `$2`: category, `$3`: include inactive products.
+macro_rules! filter {
+    () => {
+        "($1::text IS NULL OR name ILIKE $1 OR sku ILIKE $1 OR brand ILIKE $1) \
+            AND ($2::int IS NULL OR category_id = $2) AND ($3 OR is_active)"
+    };
+}
+
+pub struct Filter {
+    /// `ILIKE` pattern.
+    pub pattern: Option<String>,
+    pub category_id: Option<i32>,
+    pub include_inactive: bool,
+}
+
+/// One page of products ordered by id.
+pub async fn list(
+    pool: &PgPool,
+    filter: &Filter,
+    limit: i64,
+    offset: i64,
+) -> sqlx::Result<Vec<ProductRow>> {
+    sqlx::query_as(concat!(
+        "SELECT ",
+        columns!(),
+        " FROM products WHERE ",
+        filter!(),
+        " ORDER BY id LIMIT $4 OFFSET $5"
+    ))
+    .bind(&filter.pattern)
+    .bind(filter.category_id)
+    .bind(filter.include_inactive)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn count(pool: &PgPool, filter: &Filter) -> sqlx::Result<i64> {
+    sqlx::query_scalar(concat!("SELECT COUNT(*) FROM products WHERE ", filter!()))
+        .bind(&filter.pattern)
+        .bind(filter.category_id)
+        .bind(filter.include_inactive)
+        .fetch_one(pool)
+        .await
+}
+
+pub async fn find(pool: &PgPool, id: i64) -> sqlx::Result<Option<ProductRow>> {
+    sqlx::query_as(concat!(
+        "SELECT ",
+        columns!(),
+        " FROM products WHERE id = $1"
+    ))
+    .bind(id)
+    .fetch_optional(pool)
+    .await
+}
+
+/// Binds the fields of a `ProductInput` to `$1`..`$12`.
+macro_rules! bind_input {
+    ($query:expr, $input:expr) => {
+        $query
+            .bind(&$input.sku)
+            .bind(&$input.name)
+            .bind($input.category_id)
+            .bind(&$input.brand)
+            .bind(&$input.description)
+            .bind($input.unit_price)
+            .bind($input.cost_price)
+            .bind($input.is_perishable)
+            .bind($input.stock_quantity)
+            .bind($input.reorder_point)
+            .bind($input.supplier_lead_days)
+            .bind($input.is_active)
+    };
+}
+
+pub async fn insert(db: impl PgExecutor<'_>, input: &ProductInput) -> sqlx::Result<ProductRow> {
+    let query = sqlx::query_as(concat!(
+        "INSERT INTO products (sku, name, category_id, brand, description, unit_price, \
+            cost_price, is_perishable, stock_quantity, reorder_point, supplier_lead_days, is_active) \
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ",
+        columns!()
+    ));
+    bind_input!(query, input).fetch_one(db).await
+}
+
+/// Returns `None` if the product does not exist.
+pub async fn update(
+    db: impl PgExecutor<'_>,
+    id: i64,
+    input: &ProductInput,
+) -> sqlx::Result<Option<ProductRow>> {
+    let query = sqlx::query_as(concat!(
+        "UPDATE products SET sku = $1, name = $2, category_id = $3, brand = $4, \
+            description = $5, unit_price = $6, cost_price = $7, is_perishable = $8, \
+            stock_quantity = $9, reorder_point = $10, supplier_lead_days = $11, is_active = $12 \
+            WHERE id = $13 RETURNING ",
+        columns!()
+    ));
+    bind_input!(query, input).bind(id).fetch_optional(db).await
+}
+
+/// Returns the images of the deleted product, `None` if it does not exist.
+pub async fn delete(pool: &PgPool, id: i64) -> sqlx::Result<Option<Vec<String>>> {
+    sqlx::query_scalar("DELETE FROM products WHERE id = $1 RETURNING images")
+        .bind(id)
+        .fetch_optional(pool)
+        .await
+}

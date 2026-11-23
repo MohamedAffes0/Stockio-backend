@@ -1,5 +1,10 @@
-//! Products: for now, their images.
+//! Products and their images.
 
+pub mod admin_routes;
 pub mod dtos;
 pub mod image_routes;
+pub mod models;
+pub mod product_repository;
+pub mod product_routes;
 pub mod repository;
+pub mod validation;
