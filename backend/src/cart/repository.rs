@@ -3,17 +3,20 @@
 use sqlx::{PgConnection, PgPool};
 
 use super::models::CartLine;
+use crate::orders::pricing::best_promotion;
 
 pub async fn lines(pool: &PgPool, client_id: i64) -> sqlx::Result<Vec<CartLine>> {
-    sqlx::query_as(
+    sqlx::query_as(concat!(
         "SELECT p.id AS product_id, p.sku, p.name, p.images[1] AS image, p.unit_price,
-                i.quantity, p.stock_quantity, p.is_active
+                i.quantity, p.stock_quantity, p.is_active, ",
+        best_promotion!(),
+        " AS promo_percent
             FROM carts c
             JOIN cart_items i ON i.cart_id = c.id
             JOIN products p ON p.id = i.product_id
             WHERE c.client_id = $1
-            ORDER BY i.added_at, p.id",
-    )
+            ORDER BY i.added_at, p.id"
+    ))
     .bind(client_id)
     .fetch_all(pool)
     .await
