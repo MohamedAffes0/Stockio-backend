@@ -17,6 +17,7 @@ use crate::{
     cart::{cart_routes, item_routes},
     categories::{admin_routes as category_admin_routes, category_routes},
     clients::client_routes,
+    deliveries::{assignment_routes, delivery_routes, progress_routes},
     orders::{checkout, order_routes, status_routes},
     products::{
         admin_routes,
@@ -72,6 +73,23 @@ pub fn router() -> Router<AppState> {
         .route(
             "/carriers/{id}",
             get(carrier_routes::get_carrier).put(carrier_routes::update_carrier),
+        )
+        // Deliveries
+        .route(
+            "/deliveries",
+            get(delivery_routes::list_deliveries).post(assignment_routes::assign),
+        )
+        .route(
+            "/deliveries/{id}",
+            get(delivery_routes::get_delivery).put(assignment_routes::replan),
+        )
+        .route(
+            "/deliveries/{id}/status",
+            put(progress_routes::update_progress),
+        )
+        .route(
+            "/deliveries/{id}/rating",
+            put(progress_routes::rate_delivery),
         )
         // Categories and products
         .route(
