@@ -13,6 +13,7 @@ use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     auth::{auth_routes, session_routes},
+    carriers::carrier_routes,
     cart::{cart_routes, item_routes},
     categories::{admin_routes as category_admin_routes, category_routes},
     clients::client_routes,
@@ -66,6 +67,12 @@ pub fn router() -> Router<AppState> {
         .route("/orders/{id}", get(order_routes::get_order))
         .route("/orders/{id}/cancel", post(status_routes::cancel_order))
         .route("/orders/{id}/status", put(status_routes::update_status))
+        // Carriers
+        .route("/carriers", get(carrier_routes::list_carriers))
+        .route(
+            "/carriers/{id}",
+            get(carrier_routes::get_carrier).put(carrier_routes::update_carrier),
+        )
         // Categories and products
         .route(
             "/categories",

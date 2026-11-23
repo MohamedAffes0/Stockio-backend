@@ -6,6 +6,7 @@ use utoipa::{
 use super::health_routes;
 use crate::{
     auth::{auth_routes, session_routes},
+    carriers::carrier_routes,
     cart::{cart_routes, item_routes},
     categories::{admin_routes as category_admin_routes, category_routes},
     clients::client_routes,
@@ -36,6 +37,9 @@ use crate::{
         order_routes::get_order,
         status_routes::cancel_order,
         status_routes::update_status,
+        carrier_routes::list_carriers,
+        carrier_routes::get_carrier,
+        carrier_routes::update_carrier,
         category_routes::list_categories,
         category_routes::get_category,
         category_admin_routes::create_category,

@@ -1,4 +1,5 @@
 mod auth;
+mod carriers;
 mod cart;
 mod categories;
 mod clients;
