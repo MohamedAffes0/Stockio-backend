@@ -13,6 +13,7 @@ use crate::{
     deliveries::{assignment_routes, delivery_routes, progress_routes},
     orders::{checkout, order_routes, status_routes},
     products::{admin_routes, image_routes, product_routes},
+    reviews::{review_routes, write_routes},
     users::{account_routes, user_routes},
 };
 
@@ -60,6 +61,9 @@ use crate::{
         image_routes::list_images,
         image_routes::upload_images,
         image_routes::delete_image,
+        review_routes::list_reviews,
+        write_routes::put_review,
+        write_routes::delete_review,
         user_routes::list_users,
         user_routes::create_user,
         user_routes::get_user,

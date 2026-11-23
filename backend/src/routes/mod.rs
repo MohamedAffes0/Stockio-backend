@@ -24,6 +24,7 @@ use crate::{
         image_routes::{self, MAX_IMAGES},
         product_routes,
     },
+    reviews::{review_routes, write_routes},
     server::AppState,
     storage::upload::MAX_FILE_SIZE,
     users::{account_routes, user_routes},
@@ -123,6 +124,10 @@ pub fn router() -> Router<AppState> {
             "/products/{id}/images/{file}",
             delete(image_routes::delete_image),
         )
+        // Reviews
+        .route("/products/{id}/reviews", get(review_routes::list_reviews))
+        .route("/products/{id}/review", put(write_routes::put_review))
+        .route("/reviews/{id}", delete(write_routes::delete_review))
         // Users
         .route(
             "/users",

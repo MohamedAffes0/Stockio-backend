@@ -7,6 +7,7 @@ mod deliveries;
 mod errors;
 mod orders;
 mod products;
+mod reviews;
 mod routes;
 mod server;
 mod storage;
