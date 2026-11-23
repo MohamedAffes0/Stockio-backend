@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use super::models::CartLine;
+use crate::orders::pricing::percent_of;
 
 #[derive(Deserialize, ToSchema)]
 pub struct SetQuantityRequest {
@@ -23,8 +24,17 @@ pub struct CartItem {
     #[schema(value_type = String)]
     pub unit_price: Decimal,
     pub quantity: i32,
+    /// Price times quantity, before the promotion.
     #[schema(value_type = String)]
     pub subtotal: Decimal,
+    /// Running promotion, `0` without one.
+    #[schema(value_type = String)]
+    pub promo_percent: Decimal,
+    #[schema(value_type = String)]
+    pub discount_amount: Decimal,
+    /// What the line costs: subtotal minus discount.
+    #[schema(value_type = String)]
+    pub total: Decimal,
     /// `false` if the product is inactive or its stock is now too low.
     pub available: bool,
 }
@@ -33,15 +43,24 @@ pub struct CartItem {
 pub struct Cart {
     /// In the order the products were added.
     pub items: Vec<CartItem>,
-    /// Sum of the available items, before discounts and shipping.
+    /// Amounts of the available items; coupon and shipping come with the order.
+    #[schema(value_type = String)]
+    pub subtotal: Decimal,
+    #[schema(value_type = String)]
+    pub discount_total: Decimal,
     #[schema(value_type = String)]
     pub total: Decimal,
 }
 
 impl From<CartLine> for CartItem {
     fn from(line: CartLine) -> Self {
+        let subtotal = line.unit_price * Decimal::from(line.quantity);
+        let discount_amount = percent_of(subtotal, line.promo_percent);
         Self {
-            subtotal: line.unit_price * Decimal::from(line.quantity),
+            subtotal,
+            promo_percent: line.promo_percent,
+            discount_amount,
+            total: subtotal - discount_amount,
             available: line.is_active && line.stock_quantity >= line.quantity,
             product_id: line.product_id,
             sku: line.sku,
@@ -57,11 +76,20 @@ impl Cart {
     pub fn new(lines: Vec<CartLine>) -> Self {
         let items: Vec<CartItem> = lines.into_iter().map(CartItem::from).collect();
         // Starts at `0.000`: amounts in TND keep 3 decimals.
-        let total = items
-            .iter()
-            .filter(|item| item.available)
-            .fold(Decimal::new(0, 3), |sum, item| sum + item.subtotal);
-        Self { items, total }
+        let sum = |amount: fn(&CartItem) -> Decimal| {
+            items
+                .iter()
+                .filter(|item| item.available)
+                .fold(Decimal::new(0, 3), |sum, item| sum + amount(item))
+        };
+        let subtotal = sum(|item| item.subtotal);
+        let discount_total = sum(|item| item.discount_amount);
+        Self {
+            items,
+            subtotal,
+            discount_total,
+            total: subtotal - discount_total,
+        }
     }
 }
 
@@ -79,7 +107,18 @@ mod tests {
             quantity,
             stock_quantity,
             is_active,
+            promo_percent: Decimal::ZERO,
         }
+    }
+
+    #[test]
+    fn applies_the_promotion() {
+        let mut promoted = line("4.955", 1, 5, true);
+        promoted.promo_percent = Decimal::TEN;
+        let cart = Cart::new(vec![promoted, line("1.000", 1, 5, true)]);
+        assert_eq!(cart.subtotal.to_string(), "5.955");
+        assert_eq!(cart.discount_total.to_string(), "0.496");
+        assert_eq!(cart.total.to_string(), "5.459");
     }
 
     #[test]

@@ -13,4 +13,6 @@ pub struct CartLine {
     pub quantity: i32,
     pub stock_quantity: i32,
     pub is_active: bool,
+    /// Best running promotion, `0` without one.
+    pub promo_percent: Decimal,
 }
