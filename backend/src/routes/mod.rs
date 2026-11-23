@@ -13,6 +13,7 @@ use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     auth::{auth_routes, session_routes},
+    cart::{cart_routes, item_routes},
     categories::{admin_routes as category_admin_routes, category_routes},
     clients::client_routes,
     products::{
@@ -46,6 +47,15 @@ pub fn router() -> Router<AppState> {
         .route(
             "/clients/me",
             get(client_routes::get_profile).put(client_routes::update_profile),
+        )
+        // Shopping cart
+        .route(
+            "/cart",
+            get(cart_routes::get_cart).delete(cart_routes::clear_cart),
+        )
+        .route(
+            "/cart/items/{product_id}",
+            put(item_routes::set_item).delete(item_routes::remove_item),
         )
         // Categories and products
         .route(
