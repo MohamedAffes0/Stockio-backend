@@ -38,6 +38,16 @@ async fn change_status(
     if !allowed {
         return Err(StatusCode::CONFLICT);
     }
+    // With a delivery, these steps come from the delivery routes.
+    let driven_by_delivery = matches!(next, OrderStatus::Shipped | OrderStatus::Delivered)
+        || (next == OrderStatus::Returned && current == "shipped");
+    if driven_by_delivery
+        && status_repository::has_delivery(&mut tx, id)
+            .await
+            .map_err(database_error)?
+    {
+        return Err(StatusCode::CONFLICT);
+    }
     status_repository::apply(&mut tx, id, next)
         .await
         .map_err(database_error)?;
@@ -83,7 +93,7 @@ pub async fn cancel_order(
         (status = 401, description = "Missing or invalid access token"),
         (status = 403, description = "Not an admin"),
         (status = 404, description = "Unknown order"),
-        (status = 409, description = "Step not allowed from the current status"),
+        (status = 409, description = "Step not allowed, or handled by the delivery of the order"),
         (status = 422, description = "Unknown status"),
         (status = 500, description = "Internal error")
     )

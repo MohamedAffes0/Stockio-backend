@@ -1,0 +1,88 @@
+//! Values and rows of the `deliveries` table.
+
+use chrono::{DateTime, Utc};
+use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
+use utoipa::ToSchema;
+
+/// Values of the `deliveries.status` column.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DeliveryStatus {
+    Assigned,
+    InTransit,
+    Delivered,
+    Failed,
+}
+
+impl DeliveryStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Assigned => "assigned",
+            Self::InTransit => "in_transit",
+            Self::Delivered => "delivered",
+            Self::Failed => "failed",
+        }
+    }
+
+    /// Status the delivery must have to move to this one.
+    pub fn previous(self) -> Option<Self> {
+        match self {
+            Self::Assigned => None,
+            Self::InTransit => Some(Self::Assigned),
+            Self::Delivered | Self::Failed => Some(Self::InTransit),
+        }
+    }
+}
+
+/// Values of the `deliveries.delay_reason` column.
+#[derive(Clone, Copy, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DelayReason {
+    Trafic,
+    Meteo,
+    ClientAbsent,
+    AdresseIncorrecte,
+    Panne,
+    Autre,
+}
+
+impl DelayReason {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Trafic => "trafic",
+            Self::Meteo => "meteo",
+            Self::ClientAbsent => "client_absent",
+            Self::AdresseIncorrecte => "adresse_incorrecte",
+            Self::Panne => "panne",
+            Self::Autre => "autre",
+        }
+    }
+}
+
+/// A delivery with what is needed to carry it out.
+#[derive(Serialize, FromRow, ToSchema)]
+pub struct Delivery {
+    pub id: i64,
+    pub order_id: i64,
+    pub carrier_id: Option<i64>,
+    pub carrier_company: Option<String>,
+    pub carrier_phone: Option<String>,
+    /// `assigned`, `in_transit`, `delivered` or `failed`.
+    pub status: String,
+    pub shipped_at: Option<DateTime<Utc>>,
+    pub promised_at: Option<DateTime<Utc>>,
+    pub delivered_at: Option<DateTime<Utc>>,
+    #[schema(value_type = Option<String>)]
+    pub distance_km: Option<Decimal>,
+    pub delay_reason: Option<String>,
+    pub client_rating: Option<i16>,
+    pub client_name: String,
+    pub governorate: String,
+    pub delivery_address: Option<String>,
+    pub delivery_phone: Option<String>,
+    /// Order total if it is still to be paid on delivery, otherwise `0`.
+    #[schema(value_type = String)]
+    pub amount_to_collect: Decimal,
+}

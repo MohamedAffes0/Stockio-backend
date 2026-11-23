@@ -20,6 +20,13 @@ pub async fn lock_status(
     .await
 }
 
+pub async fn has_delivery(db: &mut PgConnection, order_id: i64) -> sqlx::Result<bool> {
+    sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM deliveries WHERE order_id = $1)")
+        .bind(order_id)
+        .fetch_one(db)
+        .await
+}
+
 /// Cancellation puts the quantities back in stock (returned goods are not,
 /// they may be damaged). Delivery means paid; cancellation and return undo it.
 pub async fn apply(db: &mut PgConnection, id: i64, status: OrderStatus) -> sqlx::Result<()> {
@@ -30,6 +37,11 @@ pub async fn apply(db: &mut PgConnection, id: i64, status: OrderStatus) -> sqlx:
         .await?;
 
     if status == OrderStatus::Cancelled {
+        // Only possible before the departure: the carrier has nothing to do.
+        sqlx::query("DELETE FROM deliveries WHERE order_id = $1 AND status = 'assigned'")
+            .bind(id)
+            .execute(&mut *db)
+            .await?;
         sqlx::query(
             "UPDATE products p SET stock_quantity = p.stock_quantity + i.quantity
                 FROM order_items i WHERE i.order_id = $1 AND p.id = i.product_id",

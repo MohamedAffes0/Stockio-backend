@@ -3,6 +3,7 @@ mod carriers;
 mod cart;
 mod categories;
 mod clients;
+mod deliveries;
 mod errors;
 mod orders;
 mod products;
