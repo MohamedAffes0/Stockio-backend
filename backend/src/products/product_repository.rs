@@ -4,10 +4,31 @@ use sqlx::{PgExecutor, PgPool};
 
 use super::{dtos::ProductInput, models::ProductRow};
 
+/// SQL: `$column` of the best running promotion of the product, the one that
+/// lasts longest among equals.
+macro_rules! running_promo {
+    ($column:literal) => {
+        concat!(
+            "(SELECT r.",
+            $column,
+            " FROM promotions r WHERE r.product_id = products.id \
+                AND now() BETWEEN r.starts_at AND r.ends_at \
+                ORDER BY r.discount_percent DESC, r.ends_at DESC LIMIT 1)"
+        )
+    };
+}
+
 macro_rules! columns {
     () => {
-        "id, sku, name, category_id, brand, description, images, unit_price, cost_price, \
-            is_perishable, stock_quantity, reorder_point, supplier_lead_days, is_active, created_at"
+        concat!(
+            "id, sku, name, category_id, brand, description, images, unit_price, cost_price, \
+                is_perishable, stock_quantity, reorder_point, supplier_lead_days, is_active, \
+                created_at, ",
+            running_promo!("discount_percent"),
+            " AS promo_percent, ",
+            running_promo!("ends_at"),
+            " AS promo_ends_at"
+        )
     };
 }
 

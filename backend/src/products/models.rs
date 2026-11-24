@@ -21,4 +21,7 @@ pub struct ProductRow {
     pub supplier_lead_days: i16,
     pub is_active: bool,
     pub created_at: DateTime<Utc>,
+    /// Best running promotion, `None` without one.
+    pub promo_percent: Option<Decimal>,
+    pub promo_ends_at: Option<DateTime<Utc>>,
 }

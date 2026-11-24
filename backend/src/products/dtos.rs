@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
 use super::models::ProductRow;
+use crate::orders::pricing::percent_of;
 
 #[derive(Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -66,6 +67,13 @@ pub struct Product {
     pub images: Vec<String>,
     #[schema(value_type = String)]
     pub unit_price: Decimal,
+    /// Running promotion; the three `promo_*` fields are `null` without one.
+    #[schema(value_type = Option<String>)]
+    pub promo_percent: Option<Decimal>,
+    /// Price of one unit with the promotion.
+    #[schema(value_type = Option<String>)]
+    pub promo_price: Option<Decimal>,
+    pub promo_ends_at: Option<DateTime<Utc>>,
     pub is_perishable: bool,
     pub in_stock: bool,
     pub created_at: DateTime<Utc>,
@@ -91,6 +99,11 @@ impl Product {
             description: row.description,
             images: row.images,
             unit_price: row.unit_price,
+            promo_percent: row.promo_percent,
+            promo_price: row
+                .promo_percent
+                .map(|percent| row.unit_price - percent_of(row.unit_price, percent)),
+            promo_ends_at: row.promo_ends_at,
             is_perishable: row.is_perishable,
             in_stock: row.stock_quantity > 0,
             created_at: row.created_at,
