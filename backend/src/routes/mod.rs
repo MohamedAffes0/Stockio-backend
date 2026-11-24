@@ -24,6 +24,7 @@ use crate::{
         image_routes::{self, MAX_IMAGES},
         product_routes,
     },
+    promotions::{admin_routes as promotion_admin_routes, promotion_routes},
     reviews::{review_routes, write_routes},
     server::AppState,
     storage::upload::MAX_FILE_SIZE,
@@ -123,6 +124,17 @@ pub fn router() -> Router<AppState> {
         .route(
             "/products/{id}/images/{file}",
             delete(image_routes::delete_image),
+        )
+        // Promotions
+        .route(
+            "/promotions",
+            get(promotion_routes::list_promotions).post(promotion_admin_routes::create_promotion),
+        )
+        .route(
+            "/promotions/{id}",
+            get(promotion_routes::get_promotion)
+                .put(promotion_admin_routes::update_promotion)
+                .delete(promotion_admin_routes::delete_promotion),
         )
         // Reviews
         .route("/products/{id}/reviews", get(review_routes::list_reviews))
