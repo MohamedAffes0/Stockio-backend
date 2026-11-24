@@ -31,7 +31,7 @@ fn optional(value: Option<String>) -> Option<String> {
 }
 
 /// Fits `NUMERIC(10,3)` without being rounded.
-fn valid_price(price: Decimal) -> bool {
+pub fn valid_price(price: Decimal) -> bool {
     price >= Decimal::ZERO && price < Decimal::from(10_000_000) && price.normalize().scale() <= 3
 }
 

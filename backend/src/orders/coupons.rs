@@ -6,9 +6,6 @@ use sqlx::{FromRow, PgConnection};
 
 use crate::errors::database_error;
 
-/// Public code reserved to the first order.
-const WELCOME_CODE: &str = "BIENVENUE";
-
 #[derive(FromRow)]
 pub struct Coupon {
     pub id: i64,
@@ -18,7 +15,6 @@ pub struct Coupon {
 #[derive(FromRow)]
 struct Candidate {
     id: i64,
-    code: String,
     discount_percent: Decimal,
     min_order_amount: Decimal,
     running: bool,
@@ -35,7 +31,7 @@ pub async fn check(
 ) -> Result<Coupon, StatusCode> {
     // Locked so that two orders cannot both use a personal coupon.
     let coupon: Candidate = sqlx::query_as(
-        "SELECT id, code, discount_percent, min_order_amount,
+        "SELECT id, discount_percent, min_order_amount,
                 now() BETWEEN starts_at AND ends_at AS running, client_id
             FROM coupons WHERE code = $1 FOR UPDATE",
     )
@@ -50,26 +46,15 @@ pub async fn check(
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
 
-    // Cancelled orders give the coupon back.
-    let used: bool = if coupon.client_id.is_some() {
-        sqlx::query_scalar(
+    // A public coupon has no usage limit; cancelled orders give a personal one back.
+    let used: bool = coupon.client_id.is_some()
+        && sqlx::query_scalar(
             "SELECT EXISTS (SELECT 1 FROM orders WHERE coupon_id = $1 AND status <> 'cancelled')",
         )
         .bind(coupon.id)
         .fetch_one(db)
         .await
-        .map_err(database_error)?
-    } else if coupon.code == WELCOME_CODE {
-        sqlx::query_scalar(
-            "SELECT EXISTS (SELECT 1 FROM orders WHERE client_id = $1 AND status <> 'cancelled')",
-        )
-        .bind(client_id)
-        .fetch_one(db)
-        .await
-        .map_err(database_error)?
-    } else {
-        false
-    };
+        .map_err(database_error)?;
 
     if used {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
