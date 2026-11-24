@@ -22,14 +22,14 @@ struct Candidate {
 }
 
 /// Returns the coupon if this client can use it on `amount` (after
-/// promotions), `422` otherwise. A personal coupon is used only once.
+/// promotions), `422` otherwise. A client uses a coupon only once.
 pub async fn check(
     db: &mut PgConnection,
     code: &str,
     client_id: i64,
     amount: Decimal,
 ) -> Result<Coupon, StatusCode> {
-    // Locked so that two orders cannot both use a personal coupon.
+    // Locked so that two orders cannot both use it for the same client.
     let coupon: Candidate = sqlx::query_as(
         "SELECT id, discount_percent, min_order_amount,
                 now() BETWEEN starts_at AND ends_at AS running, client_id
@@ -46,15 +46,18 @@ pub async fn check(
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
 
-    // A public coupon has no usage limit; cancelled orders give a personal one back.
-    let used: bool = coupon.client_id.is_some()
-        && sqlx::query_scalar(
-            "SELECT EXISTS (SELECT 1 FROM orders WHERE coupon_id = $1 AND status <> 'cancelled')",
-        )
-        .bind(coupon.id)
-        .fetch_one(db)
-        .await
-        .map_err(database_error)?;
+    // Cancelled orders give the coupon back. Public ones are counted per client;
+    // a personal one stays used even if it is later given to someone else.
+    let used: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM orders
+            WHERE coupon_id = $1 AND status <> 'cancelled' AND ($3 OR client_id = $2))",
+    )
+    .bind(coupon.id)
+    .bind(client_id)
+    .bind(coupon.client_id.is_some())
+    .fetch_one(db)
+    .await
+    .map_err(database_error)?;
 
     if used {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);

@@ -23,8 +23,9 @@ macro_rules! filtered {
             WHERE ($1::bigint IS NULL OR (
                     now() BETWEEN c.starts_at AND c.ends_at
                     AND (c.client_id IS NULL OR c.client_id = $1)
-                    AND NOT (c.client_id IS NOT NULL AND EXISTS (SELECT 1 FROM orders o
-                        WHERE o.coupon_id = c.id AND o.status <> 'cancelled'))
+                    AND NOT EXISTS (SELECT 1 FROM orders o
+                        WHERE o.coupon_id = c.id AND o.status <> 'cancelled'
+                            AND (c.client_id IS NOT NULL OR o.client_id = $1))
                 ))
                 AND ($2::bigint IS NULL OR c.client_id = $2)
                 AND (NOT $3 OR now() BETWEEN c.starts_at AND c.ends_at) "
