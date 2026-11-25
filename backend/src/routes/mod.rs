@@ -20,6 +20,7 @@ use crate::{
     clients::client_routes,
     coupons::{admin_routes as coupon_admin_routes, coupon_routes},
     deliveries::{assignment_routes, delivery_routes, progress_routes},
+    forecasts::forecast_routes,
     orders::{checkout, order_routes, status_routes},
     products::{
         admin_routes,
@@ -152,6 +153,12 @@ pub fn router() -> Router<AppState> {
         // Alerts (admin)
         .route("/alerts", get(alert_routes::list_alerts))
         .route("/alerts/{id}/resolve", put(alert_routes::resolve_alert))
+        // Demand forecasts (admin)
+        .route("/forecasts", get(forecast_routes::list_forecasts))
+        .route(
+            "/products/{id}/forecast",
+            get(forecast_routes::product_forecast),
+        )
         // Reviews
         .route("/products/{id}/reviews", get(review_routes::list_reviews))
         .route("/products/{id}/review", put(write_routes::put_review))

@@ -7,6 +7,7 @@ mod clients;
 mod coupons;
 mod deliveries;
 mod errors;
+mod forecasts;
 mod orders;
 mod products;
 mod promotions;
