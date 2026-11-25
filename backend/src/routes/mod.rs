@@ -12,6 +12,7 @@ use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
+    alerts::alert_routes,
     auth::{auth_routes, session_routes},
     carriers::carrier_routes,
     cart::{cart_routes, item_routes},
@@ -148,6 +149,9 @@ pub fn router() -> Router<AppState> {
                 .put(coupon_admin_routes::update_coupon)
                 .delete(coupon_admin_routes::delete_coupon),
         )
+        // Alerts (admin)
+        .route("/alerts", get(alert_routes::list_alerts))
+        .route("/alerts/{id}/resolve", put(alert_routes::resolve_alert))
         // Reviews
         .route("/products/{id}/reviews", get(review_routes::list_reviews))
         .route("/products/{id}/review", put(write_routes::put_review))

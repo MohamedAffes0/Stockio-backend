@@ -1,0 +1,85 @@
+//! SQL queries on the alerts.
+
+use sqlx::PgPool;
+
+use super::dtos::Alert;
+
+/// SQL: columns of the alert `a`.
+macro_rules! columns {
+    () => {
+        "SELECT a.id, a.alert_type, a.entity_type, a.entity_id,
+                CASE a.entity_type
+                    WHEN 'product' THEN (SELECT name FROM products WHERE id = a.entity_id)
+                    WHEN 'client' THEN (SELECT full_name FROM users WHERE id = a.entity_id)
+                END AS entity_name,
+                a.severity, a.message, a.created_at, a.resolved_at "
+    };
+}
+
+/// SQL: `$1` type, `$2` severity, `$3` resolved or not.
+macro_rules! filtered {
+    () => {
+        "FROM alerts a
+            WHERE ($1::text IS NULL OR a.alert_type = $1)
+                AND ($2::text IS NULL OR a.severity = $2)
+                AND ($3::bool IS NULL OR (a.resolved_at IS NOT NULL) = $3) "
+    };
+}
+
+pub struct Filter {
+    pub alert_type: Option<&'static str>,
+    pub severity: Option<&'static str>,
+    pub resolved: Option<bool>,
+}
+
+pub async fn list(
+    pool: &PgPool,
+    filter: &Filter,
+    limit: i64,
+    offset: i64,
+) -> sqlx::Result<Vec<Alert>> {
+    sqlx::query_as(concat!(
+        columns!(),
+        filtered!(),
+        "ORDER BY CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END,
+            a.created_at DESC, a.id DESC LIMIT $4 OFFSET $5"
+    ))
+    .bind(filter.alert_type)
+    .bind(filter.severity)
+    .bind(filter.resolved)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn count(pool: &PgPool, filter: &Filter) -> sqlx::Result<i64> {
+    sqlx::query_scalar(concat!("SELECT COUNT(*) ", filtered!()))
+        .bind(filter.alert_type)
+        .bind(filter.severity)
+        .bind(filter.resolved)
+        .fetch_one(pool)
+        .await
+}
+
+/// Marks an open alert as resolved; `None` if there is no such open alert.
+pub async fn resolve(pool: &PgPool, id: i64) -> sqlx::Result<Option<Alert>> {
+    sqlx::query_as(concat!(
+        "WITH a AS (
+            UPDATE alerts SET resolved_at = now() WHERE id = $1 AND resolved_at IS NULL
+                RETURNING *
+        ) ",
+        columns!(),
+        "FROM a"
+    ))
+    .bind(id)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn exists(pool: &PgPool, id: i64) -> sqlx::Result<bool> {
+    sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM alerts WHERE id = $1)")
+        .bind(id)
+        .fetch_one(pool)
+        .await
+}

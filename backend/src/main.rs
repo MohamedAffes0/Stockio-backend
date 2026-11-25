@@ -1,3 +1,4 @@
+mod alerts;
 mod auth;
 mod carriers;
 mod cart;
