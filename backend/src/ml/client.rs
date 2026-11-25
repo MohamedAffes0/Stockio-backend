@@ -1,0 +1,44 @@
+//! HTTP client of the ML service, configured by `ML_API_URL`.
+
+use std::{env, time::Duration};
+
+use serde::{Serialize, de::DeserializeOwned};
+
+const DEFAULT_URL: &str = "http://127.0.0.1:8000";
+/// A page must not hang when the ML service does not answer.
+const TIMEOUT: Duration = Duration::from_secs(3);
+
+#[derive(Clone)]
+pub struct MlClient {
+    http: reqwest::Client,
+    base_url: String,
+}
+
+impl MlClient {
+    pub fn from_env() -> anyhow::Result<Self> {
+        let base_url = env::var("ML_API_URL")
+            .ok()
+            .filter(|value| !value.trim().is_empty())
+            .unwrap_or_else(|| DEFAULT_URL.into());
+        Ok(Self {
+            http: reqwest::Client::builder().timeout(TIMEOUT).build()?,
+            base_url: base_url.trim().trim_end_matches('/').to_string(),
+        })
+    }
+
+    /// `POST` a JSON body to `path`; an error status is an error.
+    pub async fn post<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &impl Serialize,
+    ) -> reqwest::Result<T> {
+        self.http
+            .post(format!("{}{path}", self.base_url))
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+}
