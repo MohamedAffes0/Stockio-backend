@@ -90,6 +90,18 @@ pub async fn find(pool: &PgPool, id: i64) -> sqlx::Result<Option<ProductRow>> {
     .await
 }
 
+/// The active products in stock among `ids`, in no particular order.
+pub async fn find_available(pool: &PgPool, ids: &[i64]) -> sqlx::Result<Vec<ProductRow>> {
+    sqlx::query_as(concat!(
+        "SELECT ",
+        columns!(),
+        " FROM products WHERE id = ANY($1) AND is_active AND stock_quantity > 0"
+    ))
+    .bind(ids)
+    .fetch_all(pool)
+    .await
+}
+
 /// Binds the fields of a `ProductInput` to `$1`..`$12`.
 macro_rules! bind_input {
     ($query:expr, $input:expr) => {

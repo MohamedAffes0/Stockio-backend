@@ -17,6 +17,7 @@ use crate::{
     orders::{checkout, order_routes, status_routes},
     products::{admin_routes, image_routes, product_routes},
     promotions::{admin_routes as promotion_admin_routes, promotion_routes},
+    recommendations::recommendation_routes,
     reviews::{review_routes, write_routes},
     users::{account_routes, user_routes},
 };
@@ -38,6 +39,8 @@ use crate::{
         cart_routes::clear_cart,
         item_routes::set_item,
         item_routes::remove_item,
+        recommendation_routes::home_recommendations,
+        recommendation_routes::cart_recommendations,
         checkout::create_order,
         order_routes::list_orders,
         order_routes::get_order,

@@ -8,9 +8,11 @@ mod coupons;
 mod deliveries;
 mod errors;
 mod forecasts;
+mod ml;
 mod orders;
 mod products;
 mod promotions;
+mod recommendations;
 mod reviews;
 mod routes;
 mod server;
@@ -18,6 +20,7 @@ mod storage;
 mod users;
 
 use auth::jwt::JwtService;
+use ml::client::MlClient;
 use orders::shipping::ShippingRules;
 use server::{AppState, db, seed};
 use storage::local::LocalStorage;
@@ -45,11 +48,15 @@ async fn main() -> anyhow::Result<()> {
     // Shipping fee settings
     let shipping = ShippingRules::from_env()?;
 
+    // Client of the ML service
+    let ml = MlClient::from_env()?;
+
     server::run(AppState {
         pool,
         jwt,
         storage,
         shipping,
+        ml,
     })
     .await
 }

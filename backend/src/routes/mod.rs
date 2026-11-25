@@ -28,6 +28,7 @@ use crate::{
         product_routes,
     },
     promotions::{admin_routes as promotion_admin_routes, promotion_routes},
+    recommendations::recommendation_routes,
     reviews::{review_routes, write_routes},
     server::AppState,
     storage::upload::MAX_FILE_SIZE,
@@ -64,6 +65,15 @@ pub fn router() -> Router<AppState> {
         .route(
             "/cart/items/{product_id}",
             put(item_routes::set_item).delete(item_routes::remove_item),
+        )
+        // Suggestions (ML service)
+        .route(
+            "/recommendations",
+            get(recommendation_routes::home_recommendations),
+        )
+        .route(
+            "/cart/recommendations",
+            get(recommendation_routes::cart_recommendations),
         )
         // Orders
         .route(
