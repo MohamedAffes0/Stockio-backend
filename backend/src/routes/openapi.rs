@@ -5,6 +5,7 @@ use utoipa::{
 
 use super::health_routes;
 use crate::{
+    alerts::alert_routes,
     auth::{auth_routes, session_routes},
     carriers::carrier_routes,
     cart::{cart_routes, item_routes},
@@ -73,6 +74,8 @@ use crate::{
         coupon_admin_routes::create_coupon,
         coupon_admin_routes::update_coupon,
         coupon_admin_routes::delete_coupon,
+        alert_routes::list_alerts,
+        alert_routes::resolve_alert,
         review_routes::list_reviews,
         write_routes::put_review,
         write_routes::delete_review,
