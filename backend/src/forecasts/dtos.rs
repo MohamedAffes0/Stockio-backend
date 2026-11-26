@@ -71,3 +71,36 @@ pub struct ProductForecast {
     /// Ordered by date; days without a forecast are absent.
     pub items: Vec<DailyForecast>,
 }
+
+/// `GET /forecast/status` of the ML service.
+#[derive(Deserialize)]
+pub struct MlForecastStatus {
+    running: bool,
+    /// Path of the model file on the ML side.
+    latest_model: Option<String>,
+    forecast_to: Option<NaiveDate>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct ForecastJobStatus {
+    /// A forecast or alert job is running.
+    pub running: bool,
+    /// Name of the model used by a refresh, `null` if none was trained.
+    pub model: Option<String>,
+    /// Last day of the latest forecast run.
+    pub forecast_to: Option<NaiveDate>,
+}
+
+impl From<MlForecastStatus> for ForecastJobStatus {
+    fn from(status: MlForecastStatus) -> Self {
+        Self {
+            running: status.running,
+            // The path would expose the ML server's directories.
+            model: status.latest_model.and_then(|path| {
+                let name = std::path::Path::new(&path).file_stem()?;
+                Some(name.to_string_lossy().into_owned())
+            }),
+            forecast_to: status.forecast_to,
+        }
+    }
+}
