@@ -32,13 +32,18 @@ impl MlClient {
         path: &str,
         body: &impl Serialize,
     ) -> reqwest::Result<T> {
-        self.http
-            .post(format!("{}{path}", self.base_url))
-            .json(body)
-            .send()
-            .await?
-            .error_for_status()?
-            .json()
-            .await
+        let request = self.http.post(self.url(path)).json(body);
+        request.send().await?.error_for_status()?.json().await
+    }
+
+    /// `POST` without body, to start a background job; the answer is ignored.
+    pub async fn start(&self, path: &str) -> reqwest::Result<()> {
+        let request = self.http.post(self.url(path));
+        request.send().await?.error_for_status()?;
+        Ok(())
+    }
+
+    fn url(&self, path: &str) -> String {
+        format!("{}{path}", self.base_url)
     }
 }

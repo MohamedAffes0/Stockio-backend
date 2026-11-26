@@ -12,7 +12,7 @@ use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
-    alerts::alert_routes,
+    alerts::{alert_routes, refresh_routes},
     auth::{auth_routes, session_routes},
     carriers::carrier_routes,
     cart::{cart_routes, item_routes},
@@ -163,6 +163,7 @@ pub fn router() -> Router<AppState> {
         // Alerts (admin)
         .route("/alerts", get(alert_routes::list_alerts))
         .route("/alerts/{id}/resolve", put(alert_routes::resolve_alert))
+        .route("/alerts/refresh", post(refresh_routes::refresh_alerts))
         // Demand forecasts (admin)
         .route("/forecasts", get(forecast_routes::list_forecasts))
         .route(
