@@ -36,6 +36,12 @@ impl MlClient {
         request.send().await?.error_for_status()?.json().await
     }
 
+    /// `GET` `path`; an error status is an error.
+    pub async fn get<T: DeserializeOwned>(&self, path: &str) -> reqwest::Result<T> {
+        let request = self.http.get(self.url(path));
+        request.send().await?.error_for_status()?.json().await
+    }
+
     /// `POST` without body, to start a background job; the answer is ignored.
     pub async fn start(&self, path: &str) -> reqwest::Result<()> {
         let request = self.http.post(self.url(path));
