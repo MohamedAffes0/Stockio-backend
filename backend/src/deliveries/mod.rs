@@ -6,4 +6,5 @@ pub mod dtos;
 pub mod models;
 pub mod progress_routes;
 pub mod repository;
+pub mod risk;
 pub mod write_repository;

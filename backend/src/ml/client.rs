@@ -49,6 +49,13 @@ impl MlClient {
         Ok(())
     }
 
+    /// Like `start`, for a call that nobody waits for and may take longer.
+    pub async fn start_within(&self, path: &str, timeout: Duration) -> reqwest::Result<()> {
+        let request = self.http.post(self.url(path)).timeout(timeout);
+        request.send().await?.error_for_status()?;
+        Ok(())
+    }
+
     fn url(&self, path: &str) -> String {
         format!("{}{path}", self.base_url)
     }

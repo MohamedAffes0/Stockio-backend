@@ -1,6 +1,6 @@
 //! SQL queries on the alerts.
 
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 
 use super::dtos::Alert;
 
@@ -82,4 +82,19 @@ pub async fn exists(pool: &PgPool, id: i64) -> sqlx::Result<bool> {
         .bind(id)
         .fetch_one(pool)
         .await
+}
+
+/// Closes the delay alert of a delivery that is delivered or failed.
+pub async fn resolve_ended_delivery(db: impl PgExecutor<'_>, delivery_id: i64) -> sqlx::Result<()> {
+    sqlx::query(
+        "UPDATE alerts SET resolved_at = now()
+            WHERE alert_type = 'delivery_delay_risk' AND entity_type = 'delivery'
+                AND entity_id = $1 AND resolved_at IS NULL
+                AND EXISTS (SELECT 1 FROM deliveries
+                    WHERE id = $1 AND status IN ('delivered', 'failed'))",
+    )
+    .bind(delivery_id)
+    .execute(db)
+    .await?;
+    Ok(())
 }
