@@ -12,17 +12,20 @@ use super::{
     dtos::{ProgressRequest, RatingRequest},
     models::{Delivery, DeliveryStatus},
     repository::Scope,
-    write_repository,
+    risk, write_repository,
 };
 use crate::{
+    alerts::repository as alerts,
     auth::extractor::AuthenticatedUser,
     errors::database_error,
+    ml::client::MlClient,
     orders::{models::OrderStatus, status_repository},
     users::models::Role,
 };
 
 /// `PUT /deliveries/{id}/status`: `in_transit`, then `delivered` or `failed`.
 /// The order follows: shipped, then delivered (and paid) or returned.
+/// Leaving asks the ML service for the delay risk; ending closes the delay alert.
 #[utoipa::path(
     put,
     path = "/deliveries/{id}/status",
@@ -42,6 +45,7 @@ use crate::{
 )]
 pub async fn update_progress(
     State(pool): State<PgPool>,
+    State(ml): State<MlClient>,
     user: AuthenticatedUser,
     Path(id): Path<i64>,
     Json(request): Json<ProgressRequest>,
@@ -87,7 +91,16 @@ pub async fn update_progress(
     status_repository::apply(&mut tx, order_id, order_status)
         .await
         .map_err(database_error)?;
+    // Does nothing unless the delivery has just ended.
+    alerts::resolve_ended_delivery(&mut *tx, id)
+        .await
+        .map_err(database_error)?;
     tx.commit().await.map_err(database_error)?;
+
+    // After the commit: the ML service reads the departure date.
+    if request.status == DeliveryStatus::InTransit {
+        risk::score_in_background(pool.clone(), ml, id);
+    }
 
     let scope = Scope {
         carrier_id,
