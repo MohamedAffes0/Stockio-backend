@@ -1,11 +1,11 @@
 //! Request and response bodies of the order routes.
 
 use serde::{Deserialize, Serialize};
-use utoipa::{IntoParams, ToSchema};
 
 use super::models::{Order, OrderItem, OrderStatus, PaymentMethod};
 
-#[derive(Deserialize, ToSchema)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CreateOrderRequest {
     /// Delivery governorate; the one of the profile when omitted.
     pub governorate: Option<String>,
@@ -18,13 +18,15 @@ pub struct CreateOrderRequest {
     pub coupon_code: Option<String>,
 }
 
-#[derive(Deserialize, ToSchema)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct UpdateStatusRequest {
     pub status: OrderStatus,
 }
 
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct ListOrdersQuery {
     pub status: Option<OrderStatus>,
     /// Page size: 20 by default, 100 at most.
@@ -33,14 +35,16 @@ pub struct ListOrdersQuery {
     pub offset: Option<i64>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OrderList {
     pub items: Vec<Order>,
     /// Number of orders matching the filter, all pages included.
     pub total: i64,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OrderDetails {
     #[serde(flatten)]
     pub order: Order,

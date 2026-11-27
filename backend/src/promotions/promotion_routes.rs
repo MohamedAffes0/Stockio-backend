@@ -17,16 +17,19 @@ const DEFAULT_PAGE_SIZE: i64 = 20;
 const MAX_PAGE_SIZE: i64 = 100;
 
 /// `GET /promotions`: running promotions; admins also see past and future ones.
-#[utoipa::path(
-    get,
-    path = "/promotions",
-    tag = "Promotions",
-    params(ListPromotionsQuery),
-    security((), ("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Promotions", body = PromotionList),
-        (status = 401, description = "Invalid access token"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/promotions",
+        tag = "Promotions",
+        params(ListPromotionsQuery),
+        security((), ("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Promotions", body = PromotionList),
+            (status = 401, description = "Invalid access token"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_promotions(
@@ -58,17 +61,20 @@ pub async fn list_promotions(
 }
 
 /// `GET /promotions/{id}`: one promotion.
-#[utoipa::path(
-    get,
-    path = "/promotions/{id}",
-    tag = "Promotions",
-    params(("id" = i64, Path, description = "Promotion id")),
-    security((), ("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Promotion", body = Promotion),
-        (status = 401, description = "Invalid access token"),
-        (status = 404, description = "Unknown, or not running and not an admin"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/promotions/{id}",
+        tag = "Promotions",
+        params(("id" = i64, Path, description = "Promotion id")),
+        security((), ("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Promotion", body = Promotion),
+            (status = 401, description = "Invalid access token"),
+            (status = 404, description = "Unknown, or not running and not an admin"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_promotion(

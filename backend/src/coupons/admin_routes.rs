@@ -23,19 +23,22 @@ pub(super) fn save_error(error: sqlx::Error) -> StatusCode {
 }
 
 /// `POST /coupons`: creates a public or personal coupon (admin).
-#[utoipa::path(
-    post,
-    path = "/coupons",
-    tag = "Coupons",
-    request_body = CouponInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created coupon", body = Coupon),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "Code already used"),
-        (status = 422, description = "Invalid field, or unknown client"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/coupons",
+        tag = "Coupons",
+        request_body = CouponInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created coupon", body = Coupon),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "Code already used"),
+            (status = 422, description = "Invalid field, or unknown client"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn create_coupon(
@@ -53,21 +56,24 @@ pub async fn create_coupon(
 }
 
 /// `PUT /coupons/{id}`: replaces a coupon; past orders keep their amounts (admin).
-#[utoipa::path(
-    put,
-    path = "/coupons/{id}",
-    tag = "Coupons",
-    params(("id" = i64, Path, description = "Coupon id")),
-    request_body = CouponInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved coupon", body = Coupon),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown coupon"),
-        (status = 409, description = "Code already used"),
-        (status = 422, description = "Invalid field, or unknown client"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/coupons/{id}",
+        tag = "Coupons",
+        params(("id" = i64, Path, description = "Coupon id")),
+        request_body = CouponInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved coupon", body = Coupon),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown coupon"),
+            (status = 409, description = "Code already used"),
+            (status = 422, description = "Invalid field, or unknown client"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_coupon(
@@ -87,19 +93,22 @@ pub async fn update_coupon(
 }
 
 /// `DELETE /coupons/{id}`: removes a coupon no order refers to (admin).
-#[utoipa::path(
-    delete,
-    path = "/coupons/{id}",
-    tag = "Coupons",
-    params(("id" = i64, Path, description = "Coupon id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Coupon deleted"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown coupon"),
-        (status = 409, description = "Used by an order: change its end date instead"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/coupons/{id}",
+        tag = "Coupons",
+        params(("id" = i64, Path, description = "Coupon id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Coupon deleted"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown coupon"),
+            (status = 409, description = "Used by an order: change its end date instead"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn delete_coupon(

@@ -26,17 +26,20 @@ fn viewer(user: &AuthenticatedUser) -> Result<Option<i64>, StatusCode> {
 }
 
 /// `GET /coupons`: every coupon for admins, the usable ones for a client.
-#[utoipa::path(
-    get,
-    path = "/coupons",
-    tag = "Coupons",
-    params(ListCouponsQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Coupons", body = CouponList),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Carrier account"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/coupons",
+        tag = "Coupons",
+        params(ListCouponsQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Coupons", body = CouponList),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Carrier account"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_coupons(
@@ -72,18 +75,21 @@ pub async fn list_coupons(
 }
 
 /// `GET /coupons/{id}`: one coupon.
-#[utoipa::path(
-    get,
-    path = "/coupons/{id}",
-    tag = "Coupons",
-    params(("id" = i64, Path, description = "Coupon id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Coupon", body = Coupon),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Carrier account"),
-        (status = 404, description = "Unknown, or not usable by this client"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/coupons/{id}",
+        tag = "Coupons",
+        params(("id" = i64, Path, description = "Coupon id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Coupon", body = Coupon),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Carrier account"),
+            (status = 404, description = "Unknown, or not usable by this client"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_coupon(

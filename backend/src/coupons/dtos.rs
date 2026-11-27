@@ -3,12 +3,12 @@
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
-use utoipa::{IntoParams, ToSchema};
 
 use super::models::CouponRow;
 
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct ListCouponsQuery {
     /// Personal coupons of this client.
     pub client_id: Option<i64>,
@@ -21,17 +21,18 @@ pub struct ListCouponsQuery {
 }
 
 /// Whole coupon, used to create and to replace one.
-#[derive(Deserialize, ToSchema)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CouponInput {
     /// Unique, saved in upper case: letters, digits, `-` and `_`, 32 at most.
-    #[schema(example = "ETE27")]
+    #[cfg_attr(feature = "openapi", schema(example = "ETE27"))]
     pub code: String,
     /// Above 0, 100 at most, 2 decimals at most.
-    #[schema(value_type = String, example = "10")]
+    #[cfg_attr(feature = "openapi", schema(value_type = String, example = "10"))]
     pub discount_percent: Decimal,
     /// Minimum amount after promotions, in TND. 0 when omitted.
     #[serde(default)]
-    #[schema(value_type = String, example = "50.000")]
+    #[cfg_attr(feature = "openapi", schema(value_type = String, example = "50.000"))]
     pub min_order_amount: Decimal,
     pub starts_at: DateTime<Utc>,
     /// After `starts_at`.
@@ -40,13 +41,14 @@ pub struct CouponInput {
     pub client_id: Option<i64>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Coupon {
     pub id: i64,
     pub code: String,
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub discount_percent: Decimal,
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub min_order_amount: Decimal,
     pub starts_at: DateTime<Utc>,
     pub ends_at: DateTime<Utc>,
@@ -74,7 +76,8 @@ impl Coupon {
     }
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CouponList {
     /// Latest start first.
     pub items: Vec<Coupon>,

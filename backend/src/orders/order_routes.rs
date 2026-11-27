@@ -41,17 +41,20 @@ pub async fn load_order(
 }
 
 /// `GET /orders`: most recent first.
-#[utoipa::path(
-    get,
-    path = "/orders",
-    tag = "Orders",
-    params(ListOrdersQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Orders", body = OrderList),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Carrier account"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/orders",
+        tag = "Orders",
+        params(ListOrdersQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Orders", body = OrderList),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Carrier account"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_orders(
@@ -77,18 +80,21 @@ pub async fn list_orders(
 }
 
 /// `GET /orders/{id}`: one order with its items.
-#[utoipa::path(
-    get,
-    path = "/orders/{id}",
-    tag = "Orders",
-    params(("id" = i64, Path, description = "Order id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Order", body = OrderDetails),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Carrier account"),
-        (status = 404, description = "Unknown order"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/orders/{id}",
+        tag = "Orders",
+        params(("id" = i64, Path, description = "Order id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Order", body = OrderDetails),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Carrier account"),
+            (status = 404, description = "Unknown order"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_order(

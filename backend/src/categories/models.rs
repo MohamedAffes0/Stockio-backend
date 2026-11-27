@@ -2,9 +2,9 @@
 
 use serde::Serialize;
 use sqlx::FromRow;
-use utoipa::ToSchema;
 
-#[derive(Serialize, FromRow, ToSchema)]
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Category {
     pub id: i32,
     pub name: String,

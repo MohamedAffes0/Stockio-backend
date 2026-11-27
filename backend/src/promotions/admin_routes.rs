@@ -23,18 +23,21 @@ fn save_error(error: sqlx::Error) -> StatusCode {
 }
 
 /// `POST /promotions`: discounts a product for a period (admin).
-#[utoipa::path(
-    post,
-    path = "/promotions",
-    tag = "Promotions",
-    request_body = PromotionInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created promotion", body = Promotion),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 422, description = "Invalid percentage or period, or unknown product"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/promotions",
+        tag = "Promotions",
+        request_body = PromotionInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created promotion", body = Promotion),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 422, description = "Invalid percentage or period, or unknown product"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn create_promotion(
@@ -52,20 +55,23 @@ pub async fn create_promotion(
 }
 
 /// `PUT /promotions/{id}`: replaces a promotion (admin).
-#[utoipa::path(
-    put,
-    path = "/promotions/{id}",
-    tag = "Promotions",
-    params(("id" = i64, Path, description = "Promotion id")),
-    request_body = PromotionInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved promotion", body = Promotion),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown promotion"),
-        (status = 422, description = "Invalid percentage or period, or unknown product"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/promotions/{id}",
+        tag = "Promotions",
+        params(("id" = i64, Path, description = "Promotion id")),
+        request_body = PromotionInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved promotion", body = Promotion),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown promotion"),
+            (status = 422, description = "Invalid percentage or period, or unknown product"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_promotion(
@@ -85,18 +91,21 @@ pub async fn update_promotion(
 }
 
 /// `DELETE /promotions/{id}`: removes a promotion (admin).
-#[utoipa::path(
-    delete,
-    path = "/promotions/{id}",
-    tag = "Promotions",
-    params(("id" = i64, Path, description = "Promotion id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Promotion deleted"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown promotion"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/promotions/{id}",
+        tag = "Promotions",
+        params(("id" = i64, Path, description = "Promotion id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Promotion deleted"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown promotion"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn delete_promotion(

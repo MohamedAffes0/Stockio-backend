@@ -14,19 +14,22 @@ use super::{
 use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
 
 /// `PUT /products/{id}/review`: creates or changes the client's review.
-#[utoipa::path(
-    put,
-    path = "/products/{id}/review",
-    tag = "Reviews",
-    params(("id" = i64, Path, description = "Product id")),
-    request_body = ReviewRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved review", body = Review),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client, or product never received"),
-        (status = 422, description = "Rating outside 1..5"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/products/{id}/review",
+        tag = "Reviews",
+        params(("id" = i64, Path, description = "Product id")),
+        request_body = ReviewRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved review", body = Review),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client, or product never received"),
+            (status = 422, description = "Rating outside 1..5"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn put_review(
@@ -52,18 +55,21 @@ pub async fn put_review(
 }
 
 /// `DELETE /reviews/{id}`: by its author or an admin.
-#[utoipa::path(
-    delete,
-    path = "/reviews/{id}",
-    tag = "Reviews",
-    params(("id" = i64, Path, description = "Review id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Review deleted"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Carrier account"),
-        (status = 404, description = "Unknown review, or another client's"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/reviews/{id}",
+        tag = "Reviews",
+        params(("id" = i64, Path, description = "Review id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Review deleted"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Carrier account"),
+            (status = 404, description = "Unknown review, or another client's"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn delete_review(

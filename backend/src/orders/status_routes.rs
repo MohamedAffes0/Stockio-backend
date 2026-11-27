@@ -57,19 +57,22 @@ async fn change_status(
 }
 
 /// `POST /orders/{id}/cancel`: possible until the order is shipped.
-#[utoipa::path(
-    post,
-    path = "/orders/{id}/cancel",
-    tag = "Orders",
-    params(("id" = i64, Path, description = "Order id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Cancelled order", body = OrderDetails),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Carrier account"),
-        (status = 404, description = "Unknown order"),
-        (status = 409, description = "Already shipped or closed"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/orders/{id}/cancel",
+        tag = "Orders",
+        params(("id" = i64, Path, description = "Order id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Cancelled order", body = OrderDetails),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Carrier account"),
+            (status = 404, description = "Unknown order"),
+            (status = 409, description = "Already shipped or closed"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn cancel_order(
@@ -81,21 +84,24 @@ pub async fn cancel_order(
 }
 
 /// `PUT /orders/{id}/status`: moves the order to its next step (admin).
-#[utoipa::path(
-    put,
-    path = "/orders/{id}/status",
-    tag = "Orders",
-    params(("id" = i64, Path, description = "Order id")),
-    request_body = UpdateStatusRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Updated order", body = OrderDetails),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown order"),
-        (status = 409, description = "Step not allowed, or handled by the delivery of the order"),
-        (status = 422, description = "Unknown status"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/orders/{id}/status",
+        tag = "Orders",
+        params(("id" = i64, Path, description = "Order id")),
+        request_body = UpdateStatusRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Updated order", body = OrderDetails),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown order"),
+            (status = 409, description = "Step not allowed, or handled by the delivery of the order"),
+            (status = 422, description = "Unknown status"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_status(

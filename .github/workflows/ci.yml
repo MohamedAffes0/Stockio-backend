@@ -35,8 +35,12 @@ jobs:
       - name: Format
         run: cargo fmt --check
 
+      # The production build, then the one with the API documentation.
       - name: Lint
         run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Lint with the API documentation
+        run: cargo clippy --locked --all-targets --features openapi -- -D warnings
 
       # The tests need no database.
       - name: Test

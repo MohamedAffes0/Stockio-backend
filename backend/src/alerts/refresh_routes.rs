@@ -10,17 +10,20 @@ use crate::{
 
 /// `POST /alerts/refresh`: recomputes the stock alerts from the stored
 /// forecasts, in the background (admin).
-#[utoipa::path(
-    post,
-    path = "/alerts/refresh",
-    tag = "Alerts",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 202, description = "Job started"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "A forecast job is already running"),
-        (status = 503, description = "ML service unavailable")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/alerts/refresh",
+        tag = "Alerts",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 202, description = "Job started"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "A forecast job is already running"),
+            (status = 503, description = "ML service unavailable")
+        )
     )
 )]
 pub async fn refresh_alerts(

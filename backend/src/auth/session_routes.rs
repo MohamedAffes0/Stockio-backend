@@ -15,15 +15,18 @@ use crate::{
 };
 
 /// `POST /auth/refresh`: `{"refresh_token"}` → new access token, or `401`.
-#[utoipa::path(
-    post,
-    path = "/auth/refresh",
-    tag = "Authentication",
-    request_body = RefreshTokenRequest,
-    responses(
-        (status = 200, description = "New access token", body = TokenResponse),
-        (status = 401, description = "Invalid refresh token or deleted account"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/auth/refresh",
+        tag = "Authentication",
+        request_body = RefreshTokenRequest,
+        responses(
+            (status = 200, description = "New access token", body = TokenResponse),
+            (status = 401, description = "Invalid refresh token or deleted account"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn refresh_token(
@@ -50,14 +53,17 @@ pub async fn refresh_token(
 }
 
 /// `POST /auth/logout`: JWTs are stateless, the client deletes its tokens.
-#[utoipa::path(
-    post,
-    path = "/auth/logout",
-    tag = "Authentication",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Logged out"),
-        (status = 401, description = "Missing or invalid access token")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/auth/logout",
+        tag = "Authentication",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Logged out"),
+            (status = 401, description = "Missing or invalid access token")
+        )
     )
 )]
 pub async fn logout(_user: AuthenticatedUser) -> StatusCode {
@@ -65,16 +71,19 @@ pub async fn logout(_user: AuthenticatedUser) -> StatusCode {
 }
 
 /// `GET /auth/me`: profile of the logged-in user.
-#[utoipa::path(
-    get,
-    path = "/auth/me",
-    tag = "Authentication",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Profile", body = UserProfile),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 404, description = "Account no longer exists"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/auth/me",
+        tag = "Authentication",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Profile", body = UserProfile),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 404, description = "Account no longer exists"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_current_user(

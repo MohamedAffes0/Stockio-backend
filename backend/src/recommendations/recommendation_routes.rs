@@ -97,16 +97,19 @@ async fn suggest(
 }
 
 /// `GET /recommendations`: suggestions for the home page, personal for a client.
-#[utoipa::path(
-    get,
-    path = "/recommendations",
-    tag = "Recommendations",
-    params(RecommendationQuery),
-    security((), ("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Suggested products, 12 by default", body = RecommendationList),
-        (status = 401, description = "Invalid access token"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/recommendations",
+        tag = "Recommendations",
+        params(RecommendationQuery),
+        security((), ("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Suggested products, 12 by default", body = RecommendationList),
+            (status = 401, description = "Invalid access token"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn home_recommendations(
@@ -125,17 +128,20 @@ pub async fn home_recommendations(
 }
 
 /// `GET /cart/recommendations`: products that go with the cart.
-#[utoipa::path(
-    get,
-    path = "/cart/recommendations",
-    tag = "Recommendations",
-    params(RecommendationQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Suggested products, 6 by default", body = RecommendationList),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/cart/recommendations",
+        tag = "Recommendations",
+        params(RecommendationQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Suggested products, 6 by default", body = RecommendationList),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn cart_recommendations(

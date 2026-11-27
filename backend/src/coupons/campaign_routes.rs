@@ -42,19 +42,22 @@ fn prepare(input: CampaignInput) -> Result<(CouponInput, Vec<i64>), StatusCode> 
 }
 
 /// `POST /coupons/campaigns`: all the coupons are created, or none (admin).
-#[utoipa::path(
-    post,
-    path = "/coupons/campaigns",
-    tag = "Coupons",
-    request_body = CampaignInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created coupons", body = Campaign),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "A code is already used: change the prefix"),
-        (status = 422, description = "Invalid field, or unknown client"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/coupons/campaigns",
+        tag = "Coupons",
+        request_body = CampaignInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created coupons", body = Campaign),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "A code is already used: change the prefix"),
+            (status = 422, description = "Invalid field, or unknown client"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn create_campaign(

@@ -26,19 +26,22 @@ fn save_error(error: sqlx::Error) -> StatusCode {
 }
 
 /// `POST /products`: creates a product, without images (admin).
-#[utoipa::path(
-    post,
-    path = "/products",
-    tag = "Products",
-    request_body = ProductInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created product", body = Product),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "SKU already used"),
-        (status = 422, description = "Invalid or missing field, or unknown category"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/products",
+        tag = "Products",
+        request_body = ProductInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created product", body = Product),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "SKU already used"),
+            (status = 422, description = "Invalid or missing field, or unknown category"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn create_product(
@@ -56,21 +59,24 @@ pub async fn create_product(
 }
 
 /// `PUT /products/{id}`: replaces every field but the images (admin).
-#[utoipa::path(
-    put,
-    path = "/products/{id}",
-    tag = "Products",
-    params(("id" = i64, Path, description = "Product id")),
-    request_body = ProductInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved product", body = Product),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown product"),
-        (status = 409, description = "SKU already used"),
-        (status = 422, description = "Invalid or missing field, or unknown category"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/products/{id}",
+        tag = "Products",
+        params(("id" = i64, Path, description = "Product id")),
+        request_body = ProductInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved product", body = Product),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown product"),
+            (status = 409, description = "SKU already used"),
+            (status = 422, description = "Invalid or missing field, or unknown category"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_product(
@@ -90,19 +96,22 @@ pub async fn update_product(
 }
 
 /// `DELETE /products/{id}`: removes a product and its images (admin).
-#[utoipa::path(
-    delete,
-    path = "/products/{id}",
-    tag = "Products",
-    params(("id" = i64, Path, description = "Product id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Product deleted"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown product"),
-        (status = 409, description = "Product used by orders, carts, etc.: deactivate it instead"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/products/{id}",
+        tag = "Products",
+        params(("id" = i64, Path, description = "Product id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Product deleted"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown product"),
+            (status = 409, description = "Product used by orders, carts, etc.: deactivate it instead"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn delete_product(

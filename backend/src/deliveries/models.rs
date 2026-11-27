@@ -4,10 +4,10 @@ use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
-use utoipa::ToSchema;
 
 /// Values of the `deliveries.status` column.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum DeliveryStatus {
     Assigned,
@@ -37,7 +37,8 @@ impl DeliveryStatus {
 }
 
 /// Values of the `deliveries.delay_reason` column.
-#[derive(Clone, Copy, Deserialize, ToSchema)]
+#[derive(Clone, Copy, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum DelayReason {
     Trafic,
@@ -62,7 +63,8 @@ impl DelayReason {
 }
 
 /// A delivery with what is needed to carry it out.
-#[derive(Serialize, FromRow, ToSchema)]
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Delivery {
     pub id: i64,
     pub order_id: i64,
@@ -74,7 +76,7 @@ pub struct Delivery {
     pub shipped_at: Option<DateTime<Utc>>,
     pub promised_at: Option<DateTime<Utc>>,
     pub delivered_at: Option<DateTime<Utc>>,
-    #[schema(value_type = Option<String>)]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>))]
     pub distance_km: Option<Decimal>,
     pub delay_reason: Option<String>,
     pub client_rating: Option<i16>,
@@ -83,6 +85,6 @@ pub struct Delivery {
     pub delivery_address: Option<String>,
     pub delivery_phone: Option<String>,
     /// Order total if it is still to be paid on delivery, otherwise `0`.
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub amount_to_collect: Decimal,
 }

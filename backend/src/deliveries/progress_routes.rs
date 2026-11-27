@@ -26,21 +26,24 @@ use crate::{
 /// `PUT /deliveries/{id}/status`: `in_transit`, then `delivered` or `failed`.
 /// The order follows: shipped, then delivered (and paid) or returned.
 /// Leaving asks the ML service for the delay risk; ending closes the delay alert.
-#[utoipa::path(
-    put,
-    path = "/deliveries/{id}/status",
-    tag = "Deliveries",
-    params(("id" = i64, Path, description = "Delivery id")),
-    request_body = ProgressRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Updated delivery", body = Delivery),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Client account"),
-        (status = 404, description = "Unknown delivery, or another carrier's"),
-        (status = 409, description = "Step not allowed from the current status"),
-        (status = 422, description = "Unknown value, or failure without a reason"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/deliveries/{id}/status",
+        tag = "Deliveries",
+        params(("id" = i64, Path, description = "Delivery id")),
+        request_body = ProgressRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Updated delivery", body = Delivery),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Client account"),
+            (status = 404, description = "Unknown delivery, or another carrier's"),
+            (status = 409, description = "Step not allowed from the current status"),
+            (status = 422, description = "Unknown value, or failure without a reason"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_progress(
@@ -110,21 +113,24 @@ pub async fn update_progress(
 }
 
 /// `PUT /deliveries/{id}/rating`: the client rates a delivery they received.
-#[utoipa::path(
-    put,
-    path = "/deliveries/{id}/rating",
-    tag = "Deliveries",
-    params(("id" = i64, Path, description = "Delivery id")),
-    request_body = RatingRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Rated delivery", body = Delivery),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 404, description = "Unknown delivery"),
-        (status = 409, description = "Not delivered yet"),
-        (status = 422, description = "Rating outside 1..5"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/deliveries/{id}/rating",
+        tag = "Deliveries",
+        params(("id" = i64, Path, description = "Delivery id")),
+        request_body = RatingRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Rated delivery", body = Delivery),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 404, description = "Unknown delivery"),
+            (status = 409, description = "Not delivered yet"),
+            (status = 422, description = "Rating outside 1..5"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn rate_delivery(

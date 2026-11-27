@@ -11,13 +11,16 @@ use super::{models::Category, repository};
 use crate::errors::database_error;
 
 /// `GET /categories`: needed to choose a product category.
-#[utoipa::path(
-    get,
-    path = "/categories",
-    tag = "Categories",
-    responses(
-        (status = 200, description = "Categories ordered by id", body = [Category]),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/categories",
+        tag = "Categories",
+        responses(
+            (status = 200, description = "Categories ordered by id", body = [Category]),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_categories(
@@ -30,15 +33,18 @@ pub async fn list_categories(
 }
 
 /// `GET /categories/{id}`: one category.
-#[utoipa::path(
-    get,
-    path = "/categories/{id}",
-    tag = "Categories",
-    params(("id" = i32, Path, description = "Category id")),
-    responses(
-        (status = 200, description = "Category", body = Category),
-        (status = 404, description = "Unknown category"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/categories/{id}",
+        tag = "Categories",
+        params(("id" = i32, Path, description = "Category id")),
+        responses(
+            (status = 200, description = "Category", body = Category),
+            (status = 404, description = "Unknown category"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_category(

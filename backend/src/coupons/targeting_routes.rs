@@ -36,20 +36,23 @@ fn known_offer(discount: u32, minimum: u32) -> bool {
 }
 
 /// `GET /coupons/candidates`: most responsive clients first (admin).
-#[utoipa::path(
-    get,
-    path = "/coupons/candidates",
-    tag = "Coupons",
-    params(CandidatesQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Candidates", body = CandidateList),
-        (status = 400, description = "Invalid parameter"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 422, description = "Discount outside 1..100, or minimum above 1000000"),
-        (status = 500, description = "Internal error"),
-        (status = 503, description = "ML service unavailable or without model")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/coupons/candidates",
+        tag = "Coupons",
+        params(CandidatesQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Candidates", body = CandidateList),
+            (status = 400, description = "Invalid parameter"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 422, description = "Discount outside 1..100, or minimum above 1000000"),
+            (status = 500, description = "Internal error"),
+            (status = 503, description = "ML service unavailable or without model")
+        )
     )
 )]
 pub async fn list_candidates(

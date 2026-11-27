@@ -22,21 +22,24 @@ use crate::{
 };
 
 /// `PUT /users/{id}`: replaces email, name and phone (admin or owner).
-#[utoipa::path(
-    put,
-    path = "/users/{id}",
-    tag = "Users",
-    params(("id" = i64, Path, description = "User id")),
-    request_body = UpdateUserRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Updated profile", body = UserProfile),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Another user's account"),
-        (status = 404, description = "Unknown user"),
-        (status = 409, description = "Email already used"),
-        (status = 422, description = "Invalid or missing field"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/users/{id}",
+        tag = "Users",
+        params(("id" = i64, Path, description = "User id")),
+        request_body = UpdateUserRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Updated profile", body = UserProfile),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Another user's account"),
+            (status = 404, description = "Unknown user"),
+            (status = 409, description = "Email already used"),
+            (status = 422, description = "Invalid or missing field"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_user(
@@ -57,20 +60,23 @@ pub async fn update_user(
 }
 
 /// `PUT /users/{id}/password`: changes a password (admin or owner).
-#[utoipa::path(
-    put,
-    path = "/users/{id}/password",
-    tag = "Users",
-    params(("id" = i64, Path, description = "User id")),
-    request_body = ChangePasswordRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Password changed"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Another user's account, or wrong current password"),
-        (status = 404, description = "Unknown user"),
-        (status = 422, description = "New password shorter than 8 characters"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/users/{id}/password",
+        tag = "Users",
+        params(("id" = i64, Path, description = "User id")),
+        request_body = ChangePasswordRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Password changed"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Another user's account, or wrong current password"),
+            (status = 404, description = "Unknown user"),
+            (status = 422, description = "New password shorter than 8 characters"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn change_password(
@@ -107,19 +113,22 @@ pub async fn change_password(
 }
 
 /// `DELETE /users/{id}`: deletes an account (admin).
-#[utoipa::path(
-    delete,
-    path = "/users/{id}",
-    tag = "Users",
-    params(("id" = i64, Path, description = "User id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Deleted"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown user"),
-        (status = 409, description = "Own account, or user with orders or deliveries"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/users/{id}",
+        tag = "Users",
+        params(("id" = i64, Path, description = "User id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Deleted"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown user"),
+            (status = 409, description = "Own account, or user with orders or deliveries"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn delete_user(

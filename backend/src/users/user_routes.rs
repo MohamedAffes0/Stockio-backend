@@ -22,17 +22,20 @@ const DEFAULT_PAGE_SIZE: i64 = 20;
 const MAX_PAGE_SIZE: i64 = 100;
 
 /// `GET /users`: paginated list of the accounts (admin).
-#[utoipa::path(
-    get,
-    path = "/users",
-    tag = "Users",
-    params(ListUsersQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Users ordered by id", body = UserList),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/users",
+        tag = "Users",
+        params(ListUsersQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Users ordered by id", body = UserList),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_users(
@@ -59,19 +62,22 @@ pub async fn list_users(
 }
 
 /// `POST /users`: creates an account and its client or carrier profile (admin).
-#[utoipa::path(
-    post,
-    path = "/users",
-    tag = "Users",
-    request_body = CreateUserRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created user", body = UserProfile),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "Email already used"),
-        (status = 422, description = "Invalid or missing field"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/users",
+        tag = "Users",
+        request_body = CreateUserRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created user", body = UserProfile),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "Email already used"),
+            (status = 422, description = "Invalid or missing field"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn create_user(
@@ -118,18 +124,21 @@ pub async fn create_user(
 }
 
 /// `GET /users/{id}`: profile of one account (admin or owner).
-#[utoipa::path(
-    get,
-    path = "/users/{id}",
-    tag = "Users",
-    params(("id" = i64, Path, description = "User id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Profile", body = UserProfile),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Another user's account"),
-        (status = 404, description = "Unknown user"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/users/{id}",
+        tag = "Users",
+        params(("id" = i64, Path, description = "User id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Profile", body = UserProfile),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Another user's account"),
+            (status = 404, description = "Unknown user"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_user(

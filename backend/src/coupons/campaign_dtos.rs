@@ -4,12 +4,12 @@ use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
-use utoipa::{IntoParams, ToSchema};
 
 use super::dtos::Coupon;
 
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct CandidatesQuery {
     /// Number of clients: 140 by default, 500 at most.
     pub k: Option<usize>,
@@ -43,7 +43,8 @@ pub struct ClientContact {
     pub has_open_coupon: bool,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Candidate {
     pub client_id: i64,
     pub full_name: String,
@@ -60,7 +61,8 @@ pub struct Candidate {
     pub recency_days: i64,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CandidateList {
     pub model_version: String,
     /// `false` outside 5-50 % and 0-200 TND, never seen in training:
@@ -71,24 +73,26 @@ pub struct CandidateList {
 }
 
 /// The same personal coupon for several clients.
-#[derive(Deserialize, ToSchema)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CampaignInput {
     /// 1 to 500 clients; each gets the code `<prefix>-<client id>`.
     pub client_ids: Vec<i64>,
-    #[schema(example = "RETOUR")]
+    #[cfg_attr(feature = "openapi", schema(example = "RETOUR"))]
     pub code_prefix: String,
-    #[schema(value_type = String, example = "10")]
+    #[cfg_attr(feature = "openapi", schema(value_type = String, example = "10"))]
     pub discount_percent: Decimal,
     /// In TND, 0 when omitted.
     #[serde(default)]
-    #[schema(value_type = String, example = "50.000")]
+    #[cfg_attr(feature = "openapi", schema(value_type = String, example = "50.000"))]
     pub min_order_amount: Decimal,
     pub starts_at: DateTime<Utc>,
     /// After `starts_at`.
     pub ends_at: DateTime<Utc>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Campaign {
     pub created: usize,
     pub coupons: Vec<Coupon>,

@@ -7,7 +7,9 @@ use axum::{
 };
 use sqlx::PgPool;
 
-use super::{dtos::ProductImagesForm, repository};
+#[cfg(feature = "openapi")]
+use super::dtos::ProductImagesForm;
+use super::repository;
 use crate::{
     auth::extractor::AuthenticatedUser,
     errors::{database_error, internal_error},
@@ -19,15 +21,18 @@ pub const MAX_IMAGES: usize = 10;
 const FOLDER: &str = "products";
 
 /// `GET /products/{id}/images`: image URLs of a product, main one first.
-#[utoipa::path(
-    get,
-    path = "/products/{id}/images",
-    tag = "Product images",
-    params(("id" = i64, Path, description = "Product id")),
-    responses(
-        (status = 200, description = "Image URLs, main one first", body = [String]),
-        (status = 404, description = "Unknown product"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/products/{id}/images",
+        tag = "Product images",
+        params(("id" = i64, Path, description = "Product id")),
+        responses(
+            (status = 200, description = "Image URLs, main one first", body = [String]),
+            (status = 404, description = "Unknown product"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_images(
@@ -42,21 +47,24 @@ pub async fn list_images(
 }
 
 /// `POST /products/{id}/images`: adds images, 10 per product at most (admin).
-#[utoipa::path(
-    post,
-    path = "/products/{id}/images",
-    tag = "Product images",
-    params(("id" = i64, Path, description = "Product id")),
-    request_body(content = ProductImagesForm, content_type = "multipart/form-data"),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "All the image URLs of the product", body = [String]),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown product"),
-        (status = 413, description = "File larger than 5 MB"),
-        (status = 422, description = "No image, unreadable file or more than 10 images"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/products/{id}/images",
+        tag = "Product images",
+        params(("id" = i64, Path, description = "Product id")),
+        request_body(content = ProductImagesForm, content_type = "multipart/form-data"),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "All the image URLs of the product", body = [String]),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown product"),
+            (status = 413, description = "File larger than 5 MB"),
+            (status = 422, description = "No image, unreadable file or more than 10 images"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn upload_images(
@@ -113,21 +121,24 @@ async fn save_images(
 }
 
 /// `DELETE /products/{id}/images/{file}`: removes one image (admin).
-#[utoipa::path(
-    delete,
-    path = "/products/{id}/images/{file}",
-    tag = "Product images",
-    params(
-        ("id" = i64, Path, description = "Product id"),
-        ("file" = String, Path, description = "Last segment of the image URL")
-    ),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Image deleted"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "No such image for this product"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/products/{id}/images/{file}",
+        tag = "Product images",
+        params(
+            ("id" = i64, Path, description = "Product id"),
+            ("file" = String, Path, description = "Last segment of the image URL")
+        ),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Image deleted"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "No such image for this product"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn delete_image(

@@ -15,19 +15,22 @@ use crate::{
 };
 
 /// `POST /categories`: creates a category (admin).
-#[utoipa::path(
-    post,
-    path = "/categories",
-    tag = "Categories",
-    request_body = CategoryInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created category", body = Category),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "Name already used"),
-        (status = 422, description = "Missing or blank name"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/categories",
+        tag = "Categories",
+        request_body = CategoryInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created category", body = Category),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "Name already used"),
+            (status = 422, description = "Missing or blank name"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn create_category(
@@ -45,21 +48,24 @@ pub async fn create_category(
 }
 
 /// `PUT /categories/{id}`: renames a category (admin).
-#[utoipa::path(
-    put,
-    path = "/categories/{id}",
-    tag = "Categories",
-    params(("id" = i32, Path, description = "Category id")),
-    request_body = CategoryInput,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved category", body = Category),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown category"),
-        (status = 409, description = "Name already used"),
-        (status = 422, description = "Missing or blank name"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/categories/{id}",
+        tag = "Categories",
+        params(("id" = i32, Path, description = "Category id")),
+        request_body = CategoryInput,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved category", body = Category),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown category"),
+            (status = 409, description = "Name already used"),
+            (status = 422, description = "Missing or blank name"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_category(
@@ -79,19 +85,22 @@ pub async fn update_category(
 }
 
 /// `DELETE /categories/{id}`: removes an unused category (admin).
-#[utoipa::path(
-    delete,
-    path = "/categories/{id}",
-    tag = "Categories",
-    params(("id" = i32, Path, description = "Category id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Category deleted"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown category"),
-        (status = 409, description = "Used by products or client interests"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/categories/{id}",
+        tag = "Categories",
+        params(("id" = i32, Path, description = "Category id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Category deleted"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown category"),
+            (status = 409, description = "Used by products or client interests"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn delete_category(

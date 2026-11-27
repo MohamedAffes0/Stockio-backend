@@ -13,19 +13,22 @@ use super::{
 use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
 
 /// `POST /orders`: everything is done in one transaction, or nothing.
-#[utoipa::path(
-    post,
-    path = "/orders",
-    tag = "Orders",
-    request_body = CreateOrderRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created order", body = OrderDetails),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 409, description = "Empty cart, or a product is no longer available"),
-        (status = 422, description = "Invalid delivery data, or coupon not usable"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/orders",
+        tag = "Orders",
+        request_body = CreateOrderRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created order", body = OrderDetails),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 409, description = "Empty cart, or a product is no longer available"),
+            (status = 422, description = "Invalid delivery data, or coupon not usable"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn create_order(

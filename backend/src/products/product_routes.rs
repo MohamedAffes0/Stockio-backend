@@ -34,16 +34,19 @@ fn search_pattern(q: Option<&str>) -> Option<String> {
 }
 
 /// `GET /products`: paginated catalogue.
-#[utoipa::path(
-    get,
-    path = "/products",
-    tag = "Products",
-    params(ListProductsQuery),
-    security((), ("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Products ordered by id", body = ProductList),
-        (status = 401, description = "Invalid access token"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/products",
+        tag = "Products",
+        params(ListProductsQuery),
+        security((), ("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Products ordered by id", body = ProductList),
+            (status = 401, description = "Invalid access token"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_products(
@@ -78,17 +81,20 @@ pub async fn list_products(
 }
 
 /// `GET /products/{id}`: one product.
-#[utoipa::path(
-    get,
-    path = "/products/{id}",
-    tag = "Products",
-    params(("id" = i64, Path, description = "Product id")),
-    security((), ("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Product", body = Product),
-        (status = 401, description = "Invalid access token"),
-        (status = 404, description = "Unknown or inactive product"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/products/{id}",
+        tag = "Products",
+        params(("id" = i64, Path, description = "Product id")),
+        security((), ("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Product", body = Product),
+            (status = 401, description = "Invalid access token"),
+            (status = 404, description = "Unknown or inactive product"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_product(

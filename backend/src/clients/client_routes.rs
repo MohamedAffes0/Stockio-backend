@@ -39,17 +39,20 @@ async fn load_profile(pool: &PgPool, user_id: i64) -> Result<Json<ClientProfile>
 }
 
 /// `GET /clients/me`: profile of the logged-in client.
-#[utoipa::path(
-    get,
-    path = "/clients/me",
-    tag = "Clients",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Client profile", body = ClientProfile),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 404, description = "Account no longer exists"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/clients/me",
+        tag = "Clients",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Client profile", body = ClientProfile),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 404, description = "Account no longer exists"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_profile(
@@ -61,19 +64,22 @@ pub async fn get_profile(
 }
 
 /// `PUT /clients/me`: replaces the whole profile; omitted fields are emptied.
-#[utoipa::path(
-    put,
-    path = "/clients/me",
-    tag = "Clients",
-    request_body = ClientProfile,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved profile", body = ClientProfile),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 404, description = "Account no longer exists"),
-        (status = 422, description = "Invalid value or unknown category"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/clients/me",
+        tag = "Clients",
+        request_body = ClientProfile,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved profile", body = ClientProfile),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 404, description = "Account no longer exists"),
+            (status = 422, description = "Invalid value or unknown category"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_profile(

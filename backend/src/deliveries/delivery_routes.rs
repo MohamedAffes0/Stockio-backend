@@ -47,16 +47,19 @@ pub async fn load(pool: &PgPool, id: i64, scope: Scope) -> Result<Json<Delivery>
 }
 
 /// `GET /deliveries`: most recent first.
-#[utoipa::path(
-    get,
-    path = "/deliveries",
-    tag = "Deliveries",
-    params(ListDeliveriesQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Deliveries", body = DeliveryList),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/deliveries",
+        tag = "Deliveries",
+        params(ListDeliveriesQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Deliveries", body = DeliveryList),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_deliveries(
@@ -86,17 +89,20 @@ pub async fn list_deliveries(
 }
 
 /// `GET /deliveries/{id}`: one delivery.
-#[utoipa::path(
-    get,
-    path = "/deliveries/{id}",
-    tag = "Deliveries",
-    params(("id" = i64, Path, description = "Delivery id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Delivery", body = Delivery),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 404, description = "Unknown delivery"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/deliveries/{id}",
+        tag = "Deliveries",
+        params(("id" = i64, Path, description = "Delivery id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Delivery", body = Delivery),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 404, description = "Unknown delivery"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_delivery(

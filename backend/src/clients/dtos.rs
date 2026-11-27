@@ -3,12 +3,12 @@
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
-use utoipa::ToSchema;
 
 use super::models::{EducationLevel, IncomeBracket, MaritalStatus, Occupation, Sex};
 
 /// Optional information given by a client after registration.
-#[derive(Serialize, Deserialize, FromRow, ToSchema)]
+#[derive(Serialize, Deserialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ClientProfile {
     /// `YYYY-MM-DD`, not in the future.
     pub birth_date: Option<NaiveDate>,
