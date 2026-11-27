@@ -58,7 +58,7 @@ pub async fn create_product(
     Ok((StatusCode::CREATED, Json(Product::new(row, true))))
 }
 
-/// `PUT /products/{id}`: replaces every field but the images (admin).
+/// `PUT /products/{id}`: replaces every field but the images and the stock (admin).
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
@@ -74,7 +74,7 @@ pub async fn create_product(
             (status = 403, description = "Not an admin"),
             (status = 404, description = "Unknown product"),
             (status = 409, description = "SKU already used"),
-            (status = 422, description = "Invalid or missing field, or unknown category"),
+            (status = 422, description = "Invalid or missing field, unknown category, or stock sent"),
             (status = 500, description = "Internal error")
         )
     )
@@ -86,6 +86,9 @@ pub async fn update_product(
     Json(input): Json<ProductInput>,
 ) -> Result<Json<Product>, StatusCode> {
     user.require(Role::Admin)?;
+    if input.stock_quantity.is_some() {
+        return Err(StatusCode::UNPROCESSABLE_ENTITY);
+    }
     let input = validate(input)?;
 
     product_repository::update(&pool, id, &input)

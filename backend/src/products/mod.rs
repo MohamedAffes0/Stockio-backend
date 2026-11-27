@@ -7,4 +7,5 @@ pub mod models;
 pub mod product_repository;
 pub mod product_routes;
 pub mod repository;
+pub mod stock_routes;
 pub mod validation;
