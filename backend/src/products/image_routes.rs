@@ -20,7 +20,8 @@ use crate::{
 pub const MAX_IMAGES: usize = 10;
 const FOLDER: &str = "products";
 
-/// `GET /products/{id}/images`: image URLs of a product, main one first.
+/// `GET /products/{id}/images`: image URLs of a product, main one first. `404`
+/// for an inactive product, except for admins.
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
@@ -28,18 +29,22 @@ const FOLDER: &str = "products";
         path = "/products/{id}/images",
         tag = "Product images",
         params(("id" = i64, Path, description = "Product id")),
+        security((), ("bearer_auth" = [])),
         responses(
             (status = 200, description = "Image URLs, main one first", body = [String]),
-            (status = 404, description = "Unknown product"),
+            (status = 401, description = "Invalid access token"),
+            (status = 404, description = "Unknown product, or inactive one"),
             (status = 500, description = "Internal error")
         )
     )
 )]
 pub async fn list_images(
     State(pool): State<PgPool>,
+    user: Option<AuthenticatedUser>,
     Path(id): Path<i64>,
 ) -> Result<Json<Vec<String>>, StatusCode> {
-    repository::find_images(&pool, id)
+    let is_admin = user.is_some_and(|user| user.require(Role::Admin).is_ok());
+    repository::find_visible_images(&pool, id, is_admin)
         .await
         .map_err(database_error)?
         .map(Json)
