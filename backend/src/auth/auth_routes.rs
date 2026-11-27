@@ -2,12 +2,18 @@
 
 use std::sync::LazyLock;
 
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{
+    Json,
+    extract::State,
+    http::{StatusCode, header},
+    response::{IntoResponse, Response},
+};
 use sqlx::PgPool;
 
 use super::{
     dtos::{LoginRequest, RegisterRequest, TokenResponse},
     jwt::JwtService,
+    login_limiter::LoginLimiter,
     models::TokenType,
     password,
 };
@@ -25,7 +31,8 @@ use crate::{
 static DUMMY_HASH: LazyLock<String> =
     LazyLock::new(|| password::hash("nonexistent-account").expect("Argon2 hashing failed"));
 
-/// `POST /auth/login`: `{"email", "password"}` → tokens, or `401`.
+/// `POST /auth/login`: `{"email", "password"}` → tokens, or `401`. `429` with
+/// `Retry-After` after too many failures for this email, known or not.
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
@@ -36,6 +43,7 @@ static DUMMY_HASH: LazyLock<String> =
         responses(
             (status = 200, description = "Access and refresh tokens", body = TokenResponse),
             (status = 401, description = "Wrong email or password"),
+            (status = 429, description = "5 failures in 15 minutes: wait `Retry-After` seconds"),
             (status = 500, description = "Internal error")
         )
     )
@@ -43,8 +51,16 @@ static DUMMY_HASH: LazyLock<String> =
 pub async fn login(
     State(pool): State<PgPool>,
     State(jwt): State<JwtService>,
+    State(limiter): State<LoginLimiter>,
     Json(request): Json<LoginRequest>,
-) -> Result<Json<TokenResponse>, StatusCode> {
+) -> Result<Response, StatusCode> {
+    if let Err(wait) = limiter.attempt(&request.email) {
+        let seconds = wait.as_secs() + 1;
+        let retry = [(header::RETRY_AFTER, seconds.to_string())];
+        return Ok((StatusCode::TOO_MANY_REQUESTS, retry).into_response());
+    }
+    let email = request.email.clone();
+
     let user = repository::find_credentials(&pool, &request.email)
         .await
         .map_err(database_error)?;
@@ -61,7 +77,9 @@ pub async fn login(
     .map_err(internal_error)?
     .ok_or(StatusCode::UNAUTHORIZED)?;
 
-    issue_tokens(&jwt, user.id, user.role).map(Json)
+    limiter.clear(&email);
+    let tokens = issue_tokens(&jwt, user.id, user.role)?;
+    Ok(Json(tokens).into_response())
 }
 
 /// `POST /auth/register`: creates a client account and logs it in.
