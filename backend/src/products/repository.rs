@@ -13,7 +13,20 @@ pub async fn find_images(
         .await
 }
 
-/// Same, locking the product until the end of the transaction so that
+/// Same for display: an inactive product only has images for admins.
+pub async fn find_visible_images(
+    db: impl PgExecutor<'_>,
+    product_id: i64,
+    include_inactive: bool,
+) -> sqlx::Result<Option<Vec<String>>> {
+    sqlx::query_scalar("SELECT images FROM products WHERE id = $1 AND (is_active OR $2)")
+        .bind(product_id)
+        .bind(include_inactive)
+        .fetch_optional(db)
+        .await
+}
+
+/// Same as `find_images`, locking the product until the end of the transaction so that
 /// concurrent changes of the list are not lost.
 pub async fn lock_images(
     db: &mut PgConnection,
