@@ -21,6 +21,7 @@ use crate::{
     promotions::{admin_routes as promotion_admin_routes, promotion_routes},
     recommendations::recommendation_routes,
     reviews::{review_routes, write_routes},
+    stats::stats_routes,
     users::{account_routes, user_routes},
 };
 
@@ -83,6 +84,9 @@ use crate::{
         coupon_admin_routes::delete_coupon,
         targeting_routes::list_candidates,
         campaign_routes::create_campaign,
+        stats_routes::overview,
+        stats_routes::daily_sales,
+        stats_routes::top_products,
         alert_routes::list_alerts,
         alert_routes::resolve_alert,
         refresh_routes::refresh_alerts,

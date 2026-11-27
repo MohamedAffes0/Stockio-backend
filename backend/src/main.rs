@@ -16,6 +16,7 @@ mod recommendations;
 mod reviews;
 mod routes;
 mod server;
+mod stats;
 mod storage;
 mod users;
 
