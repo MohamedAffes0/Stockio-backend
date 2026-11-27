@@ -32,6 +32,7 @@ use crate::{
     recommendations::recommendation_routes,
     reviews::{review_routes, write_routes},
     server::AppState,
+    stats::stats_routes,
     storage::upload::MAX_FILE_SIZE,
     users::{account_routes, user_routes},
 };
@@ -163,6 +164,10 @@ pub fn router() -> Router<AppState> {
                 .put(coupon_admin_routes::update_coupon)
                 .delete(coupon_admin_routes::delete_coupon),
         )
+        // Dashboard figures (admin)
+        .route("/stats/overview", get(stats_routes::overview))
+        .route("/stats/sales", get(stats_routes::daily_sales))
+        .route("/stats/top-products", get(stats_routes::top_products))
         // Alerts (admin)
         .route("/alerts", get(alert_routes::list_alerts))
         .route("/alerts/{id}/resolve", put(alert_routes::resolve_alert))
