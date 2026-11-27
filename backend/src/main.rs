@@ -19,7 +19,7 @@ mod server;
 mod storage;
 mod users;
 
-use auth::jwt::JwtService;
+use auth::{jwt::JwtService, login_limiter::LoginLimiter};
 use ml::client::MlClient;
 use orders::shipping::ShippingRules;
 use server::{AppState, db, seed};
@@ -57,6 +57,8 @@ async fn main() -> anyhow::Result<()> {
         storage,
         shipping,
         ml,
+        // Failed logins, counted in memory
+        login_limiter: LoginLimiter::default(),
     })
     .await
 }

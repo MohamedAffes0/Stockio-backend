@@ -9,7 +9,10 @@ use tower_http::{services::ServeDir, trace::TraceLayer};
 use tracing_subscriber::EnvFilter;
 
 use crate::{
-    auth::jwt::JwtService, ml::client::MlClient, orders::shipping::ShippingRules, routes,
+    auth::{jwt::JwtService, login_limiter::LoginLimiter},
+    ml::client::MlClient,
+    orders::shipping::ShippingRules,
+    routes,
     storage::local::LocalStorage,
 };
 
@@ -21,6 +24,7 @@ pub struct AppState {
     pub storage: LocalStorage,
     pub shipping: ShippingRules,
     pub ml: MlClient,
+    pub login_limiter: LoginLimiter,
 }
 
 /// Sets up logging; `RUST_LOG` overrides the default filter.
