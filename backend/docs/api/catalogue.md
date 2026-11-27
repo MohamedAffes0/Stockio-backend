@@ -1,0 +1,446 @@
+# Catalogue
+
+[← Liste des routes](../api.md)
+
+## `GET /categories`
+
+```bash
+curl "$API/categories"
+```
+
+Réponse `200` :
+
+```json
+[
+  {
+    "id": 1,
+    "name": "alimentaire"
+  },
+  "…"
+]
+```
+
+## `GET /categories/{id}`
+
+```bash
+curl "$API/categories/1"
+```
+
+Réponse `200` :
+
+```json
+{
+  "id": 1,
+  "name": "alimentaire"
+}
+```
+
+## `POST /categories`
+
+```bash
+curl -X POST "$API/categories" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "Artisanat"}'
+```
+
+Réponse `201` :
+
+```json
+{
+  "id": 13,
+  "name": "Artisanat"
+}
+```
+
+## `PUT /categories/{id}`
+
+```bash
+curl -X PUT "$API/categories/13" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "Artisanat tunisien"}'
+```
+
+Réponse `200` :
+
+```json
+{
+  "id": 13,
+  "name": "Artisanat tunisien"
+}
+```
+
+## `POST /products`
+
+```bash
+curl -X POST "$API/products" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "sku": "ART-001",
+  "name": "Couffin en palmier",
+  "category_id": 13,
+  "brand": "Nabeul Craft",
+  "description": "Tressé à la main",
+  "unit_price": "45.000",
+  "cost_price": "22.500",
+  "is_perishable": false,
+  "stock_quantity": 30,
+  "reorder_point": 5,
+  "supplier_lead_days": 10,
+  "is_active": true
+}'
+```
+
+Réponse `201` :
+
+```json
+{
+  "id": 756,
+  "sku": "ART-001",
+  "name": "Couffin en palmier",
+  "category_id": 13,
+  "brand": "Nabeul Craft",
+  "description": "Tressé à la main",
+  "images": [],
+  "unit_price": "45.000",
+  "promo_percent": null,
+  "promo_price": null,
+  "promo_ends_at": null,
+  "is_perishable": false,
+  "in_stock": true,
+  "created_at": "2026-11-29T09:50:45.273343Z",
+  "cost_price": "22.500",
+  "stock_quantity": 30,
+  "reorder_point": 5,
+  "supplier_lead_days": 10,
+  "is_active": true
+}
+```
+
+## `GET /products`
+
+```bash
+curl "$API/products?q=couffin&limit=5"
+```
+
+Réponse `200` :
+
+```json
+{
+  "items": [
+    {
+      "id": 756,
+      "sku": "ART-001",
+      "name": "Couffin en palmier",
+      "category_id": 13,
+      "brand": "Nabeul Craft",
+      "description": "Tressé à la main",
+      "images": [],
+      "unit_price": "45.000",
+      "promo_percent": null,
+      "promo_price": null,
+      "promo_ends_at": null,
+      "is_perishable": false,
+      "in_stock": true,
+      "created_at": "2026-11-29T09:50:45.273343Z"
+    }
+  ],
+  "total": 1
+}
+```
+
+## `PUT /products/{id}`
+
+`stock_quantity` est refusé ici (`422`).
+
+```bash
+curl -X PUT "$API/products/756" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "sku": "ART-001",
+  "name": "Couffin en palmier",
+  "category_id": 13,
+  "brand": "Nabeul Craft",
+  "description": "Tressé à la main",
+  "unit_price": "48.000",
+  "cost_price": "22.500",
+  "is_perishable": false,
+  "reorder_point": 5,
+  "supplier_lead_days": 10,
+  "is_active": true
+}'
+```
+
+Réponse `200` :
+
+```json
+{
+  "id": 756,
+  "sku": "ART-001",
+  "name": "Couffin en palmier",
+  "category_id": 13,
+  "brand": "Nabeul Craft",
+  "description": "Tressé à la main",
+  "images": [],
+  "unit_price": "48.000",
+  "promo_percent": null,
+  "promo_price": null,
+  "promo_ends_at": null,
+  "is_perishable": false,
+  "in_stock": true,
+  "created_at": "2026-11-29T09:50:45.273343Z",
+  "cost_price": "22.500",
+  "stock_quantity": 30,
+  "reorder_point": 5,
+  "supplier_lead_days": 10,
+  "is_active": true
+}
+```
+
+## `POST /products/{id}/stock`
+
+```bash
+curl -X POST "$API/products/756/stock" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{"change": 20}'
+```
+
+Réponse `200` :
+
+```json
+{
+  "id": 756,
+  "sku": "ART-001",
+  "name": "Couffin en palmier",
+  "category_id": 13,
+  "brand": "Nabeul Craft",
+  "description": "Tressé à la main",
+  "images": [],
+  "unit_price": "48.000",
+  "promo_percent": null,
+  "promo_price": null,
+  "promo_ends_at": null,
+  "is_perishable": false,
+  "in_stock": true,
+  "created_at": "2026-11-29T09:50:45.273343Z",
+  "cost_price": "22.500",
+  "stock_quantity": 50,
+  "reorder_point": 5,
+  "supplier_lead_days": 10,
+  "is_active": true
+}
+```
+
+## `POST /products/{id}/images`
+
+Envoi `multipart/form-data` ; répétez `-F` pour plusieurs images.
+
+```bash
+curl -X POST "$API/products/756/images" \
+  -H "Authorization: Bearer $ADMIN" \
+  -F 'images=@photo.png'
+```
+
+Réponse `201` :
+
+```json
+[
+  "/uploads/products/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp"
+]
+```
+
+## `GET /products/{id}/images`
+
+```bash
+curl "$API/products/756/images"
+```
+
+Réponse `200` :
+
+```json
+[
+  "/uploads/products/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp"
+]
+```
+
+## `POST /promotions`
+
+```bash
+curl -X POST "$API/promotions" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "product_id": 756,
+  "discount_percent": "15",
+  "starts_at": "2026-11-28T12:00:00Z",
+  "ends_at": "2026-12-14T12:00:00Z"
+}'
+```
+
+Réponse `201` :
+
+```json
+{
+  "id": 1326,
+  "product_id": 756,
+  "product_name": "Couffin en palmier",
+  "unit_price": "48.000",
+  "promo_price": "40.800",
+  "discount_percent": "15.00",
+  "starts_at": "2026-11-28T12:00:00Z",
+  "ends_at": "2026-12-14T12:00:00Z",
+  "is_running": true
+}
+```
+
+## `GET /promotions`
+
+```bash
+curl "$API/promotions?running=true&limit=2"
+```
+
+Réponse `200` :
+
+```json
+{
+  "items": [
+    {
+      "id": 1326,
+      "product_id": 756,
+      "product_name": "Couffin en palmier",
+      "unit_price": "48.000",
+      "promo_price": "40.800",
+      "discount_percent": "15.00",
+      "starts_at": "2026-11-28T12:00:00Z",
+      "ends_at": "2026-12-14T12:00:00Z",
+      "is_running": true
+    }
+  ],
+  "total": 1
+}
+```
+
+## `GET /promotions/{id}`
+
+```bash
+curl "$API/promotions/1326"
+```
+
+Réponse `200` :
+
+```json
+{
+  "id": 1326,
+  "product_id": 756,
+  "product_name": "Couffin en palmier",
+  "unit_price": "48.000",
+  "promo_price": "40.800",
+  "discount_percent": "15.00",
+  "starts_at": "2026-11-28T12:00:00Z",
+  "ends_at": "2026-12-14T12:00:00Z",
+  "is_running": true
+}
+```
+
+## `PUT /promotions/{id}`
+
+```bash
+curl -X PUT "$API/promotions/1326" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "product_id": 756,
+  "discount_percent": "20",
+  "starts_at": "2026-11-28T12:00:00Z",
+  "ends_at": "2026-12-14T12:00:00Z"
+}'
+```
+
+Réponse `200` :
+
+```json
+{
+  "id": 1326,
+  "product_id": 756,
+  "product_name": "Couffin en palmier",
+  "unit_price": "48.000",
+  "promo_price": "38.400",
+  "discount_percent": "20.00",
+  "starts_at": "2026-11-28T12:00:00Z",
+  "ends_at": "2026-12-14T12:00:00Z",
+  "is_running": true
+}
+```
+
+## `GET /products/{id}`
+
+Réponse publique, avec la promotion en cours. Un admin voit en plus le prix d'achat et le stock.
+
+```bash
+curl "$API/products/756"
+```
+
+Réponse `200` :
+
+```json
+{
+  "id": 756,
+  "sku": "ART-001",
+  "name": "Couffin en palmier",
+  "category_id": 13,
+  "brand": "Nabeul Craft",
+  "description": "Tressé à la main",
+  "images": [
+    "/uploads/products/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp"
+  ],
+  "unit_price": "48.000",
+  "promo_percent": "20.00",
+  "promo_price": "38.400",
+  "promo_ends_at": "2026-12-14T12:00:00Z",
+  "is_perishable": false,
+  "in_stock": true,
+  "created_at": "2026-11-29T09:50:45.273343Z"
+}
+```
+
+## `DELETE /products/{id}/images/{file}`
+
+```bash
+curl -X DELETE "$API/products/756/images/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse : `204`, sans contenu.
+
+## `DELETE /promotions/{id}`
+
+```bash
+curl -X DELETE "$API/promotions/1326" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse : `204`, sans contenu.
+
+## `DELETE /products/{id}`
+
+```bash
+curl -X DELETE "$API/products/757" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse : `204`, sans contenu.
+
+## `DELETE /categories/{id}`
+
+Refusé (`409`) si la catégorie est utilisée.
+
+```bash
+curl -X DELETE "$API/categories/14" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse : `204`, sans contenu.
