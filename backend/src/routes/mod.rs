@@ -26,7 +26,7 @@ use crate::{
     products::{
         admin_routes,
         image_routes::{self, MAX_IMAGES},
-        product_routes,
+        product_routes, stock_routes,
     },
     promotions::{admin_routes as promotion_admin_routes, promotion_routes},
     recommendations::recommendation_routes,
@@ -124,6 +124,7 @@ pub fn router() -> Router<AppState> {
                 .put(admin_routes::update_product)
                 .delete(admin_routes::delete_product),
         )
+        .route("/products/{id}/stock", post(stock_routes::change_stock))
         // Product images
         .route(
             "/products/{id}/images",

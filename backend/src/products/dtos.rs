@@ -20,7 +20,8 @@ pub struct ListProductsQuery {
     pub offset: Option<i64>,
 }
 
-/// Whole product, used to create and to replace one. Images have their own routes.
+/// Product used to create and to replace one. Images and later stock changes
+/// have their own routes.
 #[derive(Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ProductInput {
@@ -38,11 +39,22 @@ pub struct ProductInput {
     #[cfg_attr(feature = "openapi", schema(value_type = String, example = "3.500"))]
     pub cost_price: Decimal,
     pub is_perishable: bool,
-    pub stock_quantity: i32,
+    /// Initial stock, at creation only (0 when omitted). `PUT` refuses it: it
+    /// would overwrite the orders placed meanwhile.
+    pub stock_quantity: Option<i32>,
     pub reorder_point: i32,
     pub supplier_lead_days: i16,
     /// Inactive products are only visible to admins.
     pub is_active: bool,
+}
+
+/// Units received or removed.
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct StockChange {
+    /// Added to the stock, negative to remove units; not 0.
+    #[cfg_attr(feature = "openapi", schema(example = 50))]
+    pub change: i32,
 }
 
 /// Fields that only admins receive.

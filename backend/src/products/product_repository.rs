@@ -102,7 +102,7 @@ pub async fn find_available(pool: &PgPool, ids: &[i64]) -> sqlx::Result<Vec<Prod
     .await
 }
 
-/// Binds the fields of a `ProductInput` to `$1`..`$12`.
+/// Binds the fields of a `ProductInput`, stock excepted, to `$1`..`$11`.
 macro_rules! bind_input {
     ($query:expr, $input:expr) => {
         $query
@@ -114,7 +114,6 @@ macro_rules! bind_input {
             .bind($input.unit_price)
             .bind($input.cost_price)
             .bind($input.is_perishable)
-            .bind($input.stock_quantity)
             .bind($input.reorder_point)
             .bind($input.supplier_lead_days)
             .bind($input.is_active)
@@ -124,14 +123,17 @@ macro_rules! bind_input {
 pub async fn insert(db: impl PgExecutor<'_>, input: &ProductInput) -> sqlx::Result<ProductRow> {
     let query = sqlx::query_as(concat!(
         "INSERT INTO products (sku, name, category_id, brand, description, unit_price, \
-            cost_price, is_perishable, stock_quantity, reorder_point, supplier_lead_days, is_active) \
+            cost_price, is_perishable, reorder_point, supplier_lead_days, is_active, stock_quantity) \
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ",
         columns!()
     ));
-    bind_input!(query, input).fetch_one(db).await
+    bind_input!(query, input)
+        .bind(input.stock_quantity.unwrap_or(0))
+        .fetch_one(db)
+        .await
 }
 
-/// Returns `None` if the product does not exist.
+/// Everything but the stock. Returns `None` if the product does not exist.
 pub async fn update(
     db: impl PgExecutor<'_>,
     id: i64,
@@ -140,11 +142,29 @@ pub async fn update(
     let query = sqlx::query_as(concat!(
         "UPDATE products SET sku = $1, name = $2, category_id = $3, brand = $4, \
             description = $5, unit_price = $6, cost_price = $7, is_perishable = $8, \
-            stock_quantity = $9, reorder_point = $10, supplier_lead_days = $11, is_active = $12 \
-            WHERE id = $13 RETURNING ",
+            reorder_point = $9, supplier_lead_days = $10, is_active = $11 \
+            WHERE id = $12 RETURNING ",
         columns!()
     ));
     bind_input!(query, input).bind(id).fetch_optional(db).await
+}
+
+/// Adds `change` to the stock in one statement, so that no concurrent order is
+/// lost. `None` if the product does not exist or the result is out of range.
+pub async fn change_stock(
+    db: impl PgExecutor<'_>,
+    id: i64,
+    change: i32,
+) -> sqlx::Result<Option<ProductRow>> {
+    sqlx::query_as(concat!(
+        "UPDATE products SET stock_quantity = stock_quantity + $2 \
+            WHERE id = $1 AND stock_quantity::bigint + $2 BETWEEN 0 AND 2147483647 RETURNING ",
+        columns!()
+    ))
+    .bind(id)
+    .bind(change)
+    .fetch_optional(db)
+    .await
 }
 
 /// Returns the images of the deleted product, `None` if it does not exist.

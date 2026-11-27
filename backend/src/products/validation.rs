@@ -13,7 +13,7 @@ pub fn validate(mut input: ProductInput) -> Result<ProductInput, StatusCode> {
     input.brand = optional(input.brand);
     input.description = optional(input.description);
 
-    let numbers_ok = input.stock_quantity >= 0
+    let numbers_ok = input.stock_quantity.is_none_or(|stock| stock >= 0)
         && input.reorder_point >= 0
         && input.supplier_lead_days >= 0
         && valid_price(input.unit_price)
