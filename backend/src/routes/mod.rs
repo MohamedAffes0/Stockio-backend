@@ -18,7 +18,9 @@ use crate::{
     cart::{cart_routes, item_routes},
     categories::{admin_routes as category_admin_routes, category_routes},
     clients::client_routes,
-    coupons::{admin_routes as coupon_admin_routes, coupon_routes},
+    coupons::{
+        admin_routes as coupon_admin_routes, campaign_routes, coupon_routes, targeting_routes,
+    },
     deliveries::{assignment_routes, delivery_routes, progress_routes},
     forecasts::{forecast_routes, job_routes},
     orders::{checkout, order_routes, status_routes},
@@ -154,6 +156,11 @@ pub fn router() -> Router<AppState> {
             "/coupons",
             get(coupon_routes::list_coupons).post(coupon_admin_routes::create_coupon),
         )
+        .route(
+            "/coupons/candidates",
+            get(targeting_routes::list_candidates),
+        )
+        .route("/coupons/campaigns", post(campaign_routes::create_campaign))
         .route(
             "/coupons/{id}",
             get(coupon_routes::get_coupon)
