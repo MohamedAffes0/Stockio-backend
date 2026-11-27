@@ -1,4 +1,6 @@
 mod alerts;
+#[cfg(all(test, feature = "db-tests"))]
+mod api_tests;
 mod auth;
 mod carriers;
 mod cart;

@@ -7,6 +7,9 @@ edition = "2024"
 # API documentation (OpenAPI and Swagger UI), for development only:
 # `cargo run --features openapi`. Production builds do not include it.
 openapi = ["dep:utoipa", "dep:utoipa-swagger-ui"]
+# Tests of the routes, which need a PostgreSQL server:
+# `TEST_DATABASE_URL=... cargo test --features db-tests`.
+db-tests = []
 
 [dependencies]
 anyhow = "1.0.105"
@@ -30,3 +33,6 @@ utoipa = { version = "6.0.0", features = ["axum_extras", "chrono"], optional = t
 utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"], optional = true }
 uuid = { version = "1", features = ["v4"] }
 webp = "0.3"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

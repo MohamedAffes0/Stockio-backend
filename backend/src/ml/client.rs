@@ -20,6 +20,10 @@ impl MlClient {
             .ok()
             .filter(|value| !value.trim().is_empty())
             .unwrap_or_else(|| DEFAULT_URL.into());
+        Self::new(&base_url)
+    }
+
+    pub fn new(base_url: &str) -> anyhow::Result<Self> {
         Ok(Self {
             http: reqwest::Client::builder().timeout(TIMEOUT).build()?,
             base_url: base_url.trim().trim_end_matches('/').to_string(),
