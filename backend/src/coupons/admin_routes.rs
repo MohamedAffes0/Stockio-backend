@@ -15,7 +15,7 @@ use super::{
 use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
 
 /// An unknown client is an invalid field, not a conflict.
-fn save_error(error: sqlx::Error) -> StatusCode {
+pub(super) fn save_error(error: sqlx::Error) -> StatusCode {
     match error.as_database_error() {
         Some(e) if e.is_foreign_key_violation() => StatusCode::UNPROCESSABLE_ENTITY,
         _ => database_error(error),
