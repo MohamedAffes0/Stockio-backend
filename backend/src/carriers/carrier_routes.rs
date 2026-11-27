@@ -26,17 +26,20 @@ async fn load(pool: &PgPool, id: i64) -> Result<Json<Carrier>, StatusCode> {
 }
 
 /// `GET /carriers`: all the carriers (admin).
-#[utoipa::path(
-    get,
-    path = "/carriers",
-    tag = "Carriers",
-    params(ListCarriersQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Carriers ordered by id", body = [Carrier]),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/carriers",
+        tag = "Carriers",
+        params(ListCarriersQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Carriers ordered by id", body = [Carrier]),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_carriers(
@@ -52,18 +55,21 @@ pub async fn list_carriers(
 }
 
 /// `GET /carriers/{id}`: one carrier (admin or the carrier).
-#[utoipa::path(
-    get,
-    path = "/carriers/{id}",
-    tag = "Carriers",
-    params(("id" = i64, Path, description = "User id of the carrier")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Carrier", body = Carrier),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Another account"),
-        (status = 404, description = "Unknown carrier"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/carriers/{id}",
+        tag = "Carriers",
+        params(("id" = i64, Path, description = "User id of the carrier")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Carrier", body = Carrier),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Another account"),
+            (status = 404, description = "Unknown carrier"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_carrier(
@@ -76,20 +82,23 @@ pub async fn get_carrier(
 }
 
 /// `PUT /carriers/{id}`: company, vehicle and zone (admin or the carrier).
-#[utoipa::path(
-    put,
-    path = "/carriers/{id}",
-    tag = "Carriers",
-    params(("id" = i64, Path, description = "User id of the carrier")),
-    request_body = UpdateCarrierRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved carrier", body = Carrier),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Another account"),
-        (status = 404, description = "Unknown carrier"),
-        (status = 422, description = "Invalid value or unknown governorate"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/carriers/{id}",
+        tag = "Carriers",
+        params(("id" = i64, Path, description = "User id of the carrier")),
+        request_body = UpdateCarrierRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved carrier", body = Carrier),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Another account"),
+            (status = 404, description = "Unknown carrier"),
+            (status = 422, description = "Invalid value or unknown governorate"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn update_carrier(

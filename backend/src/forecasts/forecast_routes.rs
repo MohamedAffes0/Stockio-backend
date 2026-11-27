@@ -34,18 +34,21 @@ async fn window(
 }
 
 /// `GET /forecasts`: expected demand per product, most urgent first (admin).
-#[utoipa::path(
-    get,
-    path = "/forecasts",
-    tag = "Forecasts",
-    params(ListForecastsQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Demand per product", body = ForecastList),
-        (status = 400, description = "Invalid parameter"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/forecasts",
+        tag = "Forecasts",
+        params(ListForecastsQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Demand per product", body = ForecastList),
+            (status = 400, description = "Invalid parameter"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_forecasts(
@@ -78,19 +81,22 @@ pub async fn list_forecasts(
 }
 
 /// `GET /products/{id}/forecast`: day by day demand of a product (admin).
-#[utoipa::path(
-    get,
-    path = "/products/{id}/forecast",
-    tag = "Forecasts",
-    params(("id" = i64, Path, description = "Product id"), WindowQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Daily forecast", body = ProductForecast),
-        (status = 400, description = "Invalid parameter"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown product"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/products/{id}/forecast",
+        tag = "Forecasts",
+        params(("id" = i64, Path, description = "Product id"), WindowQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Daily forecast", body = ProductForecast),
+            (status = 400, description = "Invalid parameter"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown product"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn product_forecast(

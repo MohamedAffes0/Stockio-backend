@@ -3,10 +3,10 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
-use utoipa::{IntoParams, ToSchema};
 
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct WindowQuery {
     /// First day (`YYYY-MM-DD`), today by default.
     pub from: Option<NaiveDate>,
@@ -14,8 +14,9 @@ pub struct WindowQuery {
     pub days: Option<i32>,
 }
 
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct ListForecastsQuery {
     /// First day (`YYYY-MM-DD`), today by default.
     pub from: Option<NaiveDate>,
@@ -29,7 +30,8 @@ pub struct ListForecastsQuery {
 }
 
 /// Expected demand of one product over the window, compared with its stock.
-#[derive(Serialize, FromRow, ToSchema)]
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ProductDemand {
     pub product_id: i64,
     pub sku: String,
@@ -43,7 +45,8 @@ pub struct ProductDemand {
     pub cover_days: Option<f64>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ForecastList {
     pub from: NaiveDate,
     pub days: i32,
@@ -55,7 +58,8 @@ pub struct ForecastList {
     pub total: i64,
 }
 
-#[derive(Serialize, FromRow, ToSchema)]
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct DailyForecast {
     pub target_date: NaiveDate,
     pub predicted_qty: f32,
@@ -63,7 +67,8 @@ pub struct DailyForecast {
     pub generated_at: DateTime<Utc>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ProductForecast {
     pub product_id: i64,
     pub from: NaiveDate,
@@ -81,7 +86,8 @@ pub struct MlForecastStatus {
     forecast_to: Option<NaiveDate>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ForecastJobStatus {
     /// A forecast or alert job is running.
     pub running: bool,

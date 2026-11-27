@@ -16,21 +16,24 @@ use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::m
 
 /// `PUT /cart/items/{product_id}`: puts the product in the cart with this
 /// quantity. The stock is not reserved: it is checked again when ordering.
-#[utoipa::path(
-    put,
-    path = "/cart/items/{product_id}",
-    tag = "Cart",
-    params(("product_id" = i64, Path, description = "Product id")),
-    request_body = SetQuantityRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Updated cart", body = Cart),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 404, description = "Unknown or inactive product"),
-        (status = 409, description = "Not enough stock"),
-        (status = 422, description = "Quantity below 1"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/cart/items/{product_id}",
+        tag = "Cart",
+        params(("product_id" = i64, Path, description = "Product id")),
+        request_body = SetQuantityRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Updated cart", body = Cart),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 404, description = "Unknown or inactive product"),
+            (status = 409, description = "Not enough stock"),
+            (status = 422, description = "Quantity below 1"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn set_item(
@@ -64,18 +67,21 @@ pub async fn set_item(
 }
 
 /// `DELETE /cart/items/{product_id}`: removes the product from the cart.
-#[utoipa::path(
-    delete,
-    path = "/cart/items/{product_id}",
-    tag = "Cart",
-    params(("product_id" = i64, Path, description = "Product id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Product removed"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 404, description = "Product not in the cart"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/cart/items/{product_id}",
+        tag = "Cart",
+        params(("product_id" = i64, Path, description = "Product id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Product removed"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 404, description = "Product not in the cart"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn remove_item(

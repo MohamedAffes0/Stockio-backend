@@ -17,17 +17,20 @@ const DEFAULT_PAGE_SIZE: i64 = 20;
 const MAX_PAGE_SIZE: i64 = 100;
 
 /// `GET /products/{id}/reviews`: ratings of a product and their average.
-#[utoipa::path(
-    get,
-    path = "/products/{id}/reviews",
-    tag = "Reviews",
-    params(("id" = i64, Path, description = "Product id"), ListReviewsQuery),
-    security((), ("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Reviews", body = ReviewList),
-        (status = 401, description = "Invalid access token"),
-        (status = 404, description = "Unknown or inactive product"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/products/{id}/reviews",
+        tag = "Reviews",
+        params(("id" = i64, Path, description = "Product id"), ListReviewsQuery),
+        security((), ("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Reviews", body = ReviewList),
+            (status = 401, description = "Invalid access token"),
+            (status = 404, description = "Unknown or inactive product"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_reviews(

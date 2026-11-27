@@ -17,18 +17,21 @@ const DEFAULT_PAGE_SIZE: i64 = 20;
 const MAX_PAGE_SIZE: i64 = 100;
 
 /// `GET /alerts`: open alerts by default (admin).
-#[utoipa::path(
-    get,
-    path = "/alerts",
-    tag = "Alerts",
-    params(ListAlertsQuery),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Alerts", body = AlertList),
-        (status = 400, description = "Unknown type, severity or status"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/alerts",
+        tag = "Alerts",
+        params(ListAlertsQuery),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Alerts", body = AlertList),
+            (status = 400, description = "Unknown type, severity or status"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn list_alerts(
@@ -59,19 +62,22 @@ pub async fn list_alerts(
 
 /// `PUT /alerts/{id}/resolve`: closes an alert. The ML service opens a new one
 /// if the cause is still there at its next run (admin).
-#[utoipa::path(
-    put,
-    path = "/alerts/{id}/resolve",
-    tag = "Alerts",
-    params(("id" = i64, Path, description = "Alert id")),
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Resolved alert", body = Alert),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown alert"),
-        (status = 409, description = "Already resolved"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/alerts/{id}/resolve",
+        tag = "Alerts",
+        params(("id" = i64, Path, description = "Alert id")),
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Resolved alert", body = Alert),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown alert"),
+            (status = 409, description = "Already resolved"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn resolve_alert(

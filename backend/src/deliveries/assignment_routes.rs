@@ -41,19 +41,22 @@ fn plan_error(error: sqlx::Error) -> StatusCode {
 }
 
 /// `POST /deliveries`: assigns a confirmed order to a carrier.
-#[utoipa::path(
-    post,
-    path = "/deliveries",
-    tag = "Deliveries",
-    request_body = AssignRequest,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 201, description = "Created delivery", body = Delivery),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "Order not confirmed, or already assigned"),
-        (status = 422, description = "Unknown order or carrier, or invalid field"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/deliveries",
+        tag = "Deliveries",
+        request_body = AssignRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 201, description = "Created delivery", body = Delivery),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "Order not confirmed, or already assigned"),
+            (status = 422, description = "Unknown order or carrier, or invalid field"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn assign(
@@ -82,21 +85,24 @@ pub async fn assign(
 }
 
 /// `PUT /deliveries/{id}`: other carrier or date, before the departure.
-#[utoipa::path(
-    put,
-    path = "/deliveries/{id}",
-    tag = "Deliveries",
-    params(("id" = i64, Path, description = "Delivery id")),
-    request_body = Plan,
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Saved delivery", body = Delivery),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 404, description = "Unknown delivery"),
-        (status = 409, description = "The delivery has already left"),
-        (status = 422, description = "Unknown carrier or invalid field"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/deliveries/{id}",
+        tag = "Deliveries",
+        params(("id" = i64, Path, description = "Delivery id")),
+        request_body = Plan,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Saved delivery", body = Delivery),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 404, description = "Unknown delivery"),
+            (status = 409, description = "The delivery has already left"),
+            (status = 422, description = "Unknown carrier or invalid field"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn replan(

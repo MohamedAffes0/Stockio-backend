@@ -12,17 +12,20 @@ use crate::{
 
 /// `POST /forecasts/refresh`: new forecasts with the current model, then new
 /// alerts (admin).
-#[utoipa::path(
-    post,
-    path = "/forecasts/refresh",
-    tag = "Forecasts",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 202, description = "Job started, follow it with /forecasts/status"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 409, description = "A job is already running"),
-        (status = 503, description = "ML service unavailable or without model")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/forecasts/refresh",
+        tag = "Forecasts",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 202, description = "Job started, follow it with /forecasts/status"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 409, description = "A job is already running"),
+            (status = 503, description = "ML service unavailable or without model")
+        )
     )
 )]
 pub async fn refresh_forecasts(
@@ -36,16 +39,19 @@ pub async fn refresh_forecasts(
 
 /// `GET /forecasts/status`: is a job running, and up to which day do the
 /// forecasts go (admin).
-#[utoipa::path(
-    get,
-    path = "/forecasts/status",
-    tag = "Forecasts",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Job status", body = ForecastJobStatus),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not an admin"),
-        (status = 503, description = "ML service unavailable")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/forecasts/status",
+        tag = "Forecasts",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Job status", body = ForecastJobStatus),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 503, description = "ML service unavailable")
+        )
     )
 )]
 pub async fn forecast_status(

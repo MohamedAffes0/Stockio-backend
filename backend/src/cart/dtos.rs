@@ -2,18 +2,19 @@
 
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
 
 use super::models::CartLine;
 use crate::orders::pricing::percent_of;
 
-#[derive(Deserialize, ToSchema)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct SetQuantityRequest {
     /// New quantity of the product in the cart, at least 1.
     pub quantity: i32,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CartItem {
     pub product_id: i64,
     pub sku: String,
@@ -21,34 +22,35 @@ pub struct CartItem {
     /// Main image of the product.
     pub image: Option<String>,
     /// Current price: the cart does not freeze it.
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub unit_price: Decimal,
     pub quantity: i32,
     /// Price times quantity, before the promotion.
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub subtotal: Decimal,
     /// Running promotion, `0` without one.
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub promo_percent: Decimal,
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub discount_amount: Decimal,
     /// What the line costs: subtotal minus discount.
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub total: Decimal,
     /// `false` if the product is inactive or its stock is now too low.
     pub available: bool,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Cart {
     /// In the order the products were added.
     pub items: Vec<CartItem>,
     /// Amounts of the available items; coupon and shipping come with the order.
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub subtotal: Decimal,
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub discount_total: Decimal,
-    #[schema(value_type = String)]
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub total: Decimal,
 }
 

@@ -14,16 +14,19 @@ pub async fn load_cart(pool: &PgPool, client_id: i64) -> Result<Json<Cart>, Stat
 }
 
 /// `GET /cart`: content of the cart, empty if nothing was added.
-#[utoipa::path(
-    get,
-    path = "/cart",
-    tag = "Cart",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 200, description = "Cart", body = Cart),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/cart",
+        tag = "Cart",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Cart", body = Cart),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn get_cart(
@@ -35,16 +38,19 @@ pub async fn get_cart(
 }
 
 /// `DELETE /cart`: empties the cart.
-#[utoipa::path(
-    delete,
-    path = "/cart",
-    tag = "Cart",
-    security(("bearer_auth" = [])),
-    responses(
-        (status = 204, description = "Cart emptied"),
-        (status = 401, description = "Missing or invalid access token"),
-        (status = 403, description = "Not a client"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        delete,
+        path = "/cart",
+        tag = "Cart",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Cart emptied"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not a client"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn clear_cart(

@@ -3,9 +3,9 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
-use utoipa::{IntoParams, ToSchema};
 
-#[derive(Clone, Copy, Deserialize, ToSchema)]
+#[derive(Clone, Copy, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum AlertType {
     StockoutRisk,
@@ -25,7 +25,8 @@ impl AlertType {
     }
 }
 
-#[derive(Clone, Copy, Deserialize, ToSchema)]
+#[derive(Clone, Copy, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum Severity {
     Info,
@@ -43,7 +44,8 @@ impl Severity {
     }
 }
 
-#[derive(Clone, Copy, Default, Deserialize, ToSchema)]
+#[derive(Clone, Copy, Default, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
     #[default]
@@ -63,16 +65,17 @@ impl Status {
     }
 }
 
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct ListAlertsQuery {
     #[serde(rename = "type")]
-    #[param(rename = "type", inline)]
+    #[cfg_attr(feature = "openapi", param(rename = "type", inline))]
     pub alert_type: Option<AlertType>,
-    #[param(inline)]
+    #[cfg_attr(feature = "openapi", param(inline))]
     pub severity: Option<Severity>,
     /// `open` by default.
-    #[param(inline)]
+    #[cfg_attr(feature = "openapi", param(inline))]
     pub status: Option<Status>,
     /// Page size: 20 by default, 100 at most.
     pub limit: Option<i64>,
@@ -80,7 +83,8 @@ pub struct ListAlertsQuery {
     pub offset: Option<i64>,
 }
 
-#[derive(Serialize, FromRow, ToSchema)]
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Alert {
     pub id: i64,
     pub alert_type: String,
@@ -95,7 +99,8 @@ pub struct Alert {
     pub resolved_at: Option<DateTime<Utc>>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct AlertList {
     /// Most severe first, then most recent.
     pub items: Vec<Alert>,

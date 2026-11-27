@@ -1,6 +1,7 @@
 //! Every route of the API is mounted here.
 
 mod health_routes;
+#[cfg(feature = "openapi")]
 mod openapi;
 
 use axum::{
@@ -8,8 +9,6 @@ use axum::{
     extract::DefaultBodyLimit,
     routing::{delete, get, post, put},
 };
-use utoipa::OpenApi;
-use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     alerts::{alert_routes, refresh_routes},
@@ -41,11 +40,7 @@ pub fn router() -> Router<AppState> {
     // A full upload, plus 1 MB for the multipart headers.
     let upload_limit = DefaultBodyLimit::max(MAX_IMAGES * MAX_FILE_SIZE + 1024 * 1024);
 
-    Router::new()
-        // API documentation
-        .merge(
-            SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", openapi::ApiDoc::openapi()),
-        )
+    with_api_docs(Router::new())
         // Health
         .route("/health", get(health_routes::health))
         // Authentication
@@ -195,4 +190,20 @@ pub fn router() -> Router<AppState> {
                 .delete(account_routes::delete_user),
         )
         .route("/users/{id}/password", put(account_routes::change_password))
+}
+
+/// Swagger UI at `/swagger-ui`, only built with the `openapi` feature.
+#[cfg(feature = "openapi")]
+fn with_api_docs(router: Router<AppState>) -> Router<AppState> {
+    use utoipa::OpenApi;
+
+    router.merge(
+        utoipa_swagger_ui::SwaggerUi::new("/swagger-ui")
+            .url("/api-docs/openapi.json", openapi::ApiDoc::openapi()),
+    )
+}
+
+#[cfg(not(feature = "openapi"))]
+fn with_api_docs(router: Router<AppState>) -> Router<AppState> {
+    router
 }

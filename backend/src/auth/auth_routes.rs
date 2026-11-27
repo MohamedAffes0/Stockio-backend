@@ -26,15 +26,18 @@ static DUMMY_HASH: LazyLock<String> =
     LazyLock::new(|| password::hash("nonexistent-account").expect("Argon2 hashing failed"));
 
 /// `POST /auth/login`: `{"email", "password"}` → tokens, or `401`.
-#[utoipa::path(
-    post,
-    path = "/auth/login",
-    tag = "Authentication",
-    request_body = LoginRequest,
-    responses(
-        (status = 200, description = "Access and refresh tokens", body = TokenResponse),
-        (status = 401, description = "Wrong email or password"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/auth/login",
+        tag = "Authentication",
+        request_body = LoginRequest,
+        responses(
+            (status = 200, description = "Access and refresh tokens", body = TokenResponse),
+            (status = 401, description = "Wrong email or password"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn login(
@@ -62,16 +65,19 @@ pub async fn login(
 }
 
 /// `POST /auth/register`: creates a client account and logs it in.
-#[utoipa::path(
-    post,
-    path = "/auth/register",
-    tag = "Authentication",
-    request_body = RegisterRequest,
-    responses(
-        (status = 201, description = "Account created, access and refresh tokens", body = TokenResponse),
-        (status = 409, description = "Email already used"),
-        (status = 422, description = "Invalid or missing field, or password shorter than 8 characters"),
-        (status = 500, description = "Internal error")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        post,
+        path = "/auth/register",
+        tag = "Authentication",
+        request_body = RegisterRequest,
+        responses(
+            (status = 201, description = "Account created, access and refresh tokens", body = TokenResponse),
+            (status = 409, description = "Email already used"),
+            (status = 422, description = "Invalid or missing field, or password shorter than 8 characters"),
+            (status = 500, description = "Internal error")
+        )
     )
 )]
 pub async fn register(

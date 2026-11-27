@@ -2,13 +2,16 @@ use axum::{extract::State, http::StatusCode};
 use sqlx::PgPool;
 
 /// Checks that the server responds and the database is reachable.
-#[utoipa::path(
-    get,
-    path = "/health",
-    tag = "Health",
-    responses(
-        (status = 200, description = "Server and database are up"),
-        (status = 503, description = "Database unreachable")
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/health",
+        tag = "Health",
+        responses(
+            (status = 200, description = "Server and database are up"),
+            (status = 503, description = "Database unreachable")
+        )
     )
 )]
 pub async fn health(State(pool): State<PgPool>) -> StatusCode {

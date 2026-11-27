@@ -1,16 +1,17 @@
 //! Values allowed by the `CHECK` constraints of the `clients` table.
 
 use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
 
-#[derive(Clone, Copy, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[derive(Clone, Copy, Serialize, Deserialize, sqlx::Type)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[sqlx(type_name = "text")]
 pub enum Sex {
     F,
     M,
 }
 
-#[derive(Clone, Copy, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[derive(Clone, Copy, Serialize, Deserialize, sqlx::Type)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "text", rename_all = "snake_case")]
 pub enum Occupation {
@@ -24,7 +25,8 @@ pub enum Occupation {
     Autre,
 }
 
-#[derive(Clone, Copy, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[derive(Clone, Copy, Serialize, Deserialize, sqlx::Type)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "text", rename_all = "snake_case")]
 pub enum EducationLevel {
@@ -36,7 +38,8 @@ pub enum EducationLevel {
     Doctorat,
 }
 
-#[derive(Clone, Copy, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[derive(Clone, Copy, Serialize, Deserialize, sqlx::Type)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "text", rename_all = "snake_case")]
 pub enum MaritalStatus {
@@ -46,7 +49,8 @@ pub enum MaritalStatus {
     Veuf,
 }
 
-#[derive(Clone, Copy, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[derive(Clone, Copy, Serialize, Deserialize, sqlx::Type)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "text", rename_all = "snake_case")]
 pub enum IncomeBracket {

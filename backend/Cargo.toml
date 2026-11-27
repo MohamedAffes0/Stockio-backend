@@ -3,6 +3,11 @@ name = "stockio-backend"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+# API documentation (OpenAPI and Swagger UI), for development only:
+# `cargo run --features openapi`. Production builds do not include it.
+openapi = ["dep:utoipa", "dep:utoipa-swagger-ui"]
+
 [dependencies]
 anyhow = "1.0.105"
 argon2 = "0.6.0"
@@ -21,7 +26,7 @@ tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "s
 tower-http = { version = "0.7.1", features = ["fs", "trace"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-utoipa = { version = "6.0.0", features = ["axum_extras", "chrono"] }
-utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"] }
+utoipa = { version = "6.0.0", features = ["axum_extras", "chrono"], optional = true }
+utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"], optional = true }
 uuid = { version = "1", features = ["v4"] }
 webp = "0.3"

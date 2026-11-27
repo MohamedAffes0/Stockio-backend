@@ -2,11 +2,11 @@
 
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
-use utoipa::{IntoParams, ToSchema};
 
 use crate::users::models::VehicleType;
 
-#[derive(Serialize, FromRow, ToSchema)]
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct Carrier {
     pub user_id: i64,
     pub full_name: String,
@@ -19,7 +19,8 @@ pub struct Carrier {
     pub zone: Option<String>,
 }
 
-#[derive(Deserialize, ToSchema)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct UpdateCarrierRequest {
     pub company_name: String,
     pub vehicle_type: VehicleType,
@@ -27,8 +28,9 @@ pub struct UpdateCarrierRequest {
     pub zone: Option<String>,
 }
 
-#[derive(Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct ListCarriersQuery {
     /// Only the carriers of this governorate.
     pub zone: Option<String>,
