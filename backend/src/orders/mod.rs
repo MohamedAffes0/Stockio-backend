@@ -10,5 +10,6 @@ pub mod order_routes;
 pub mod pricing;
 pub mod repository;
 pub mod shipping;
+pub mod shipping_routes;
 pub mod status_repository;
 pub mod status_routes;

@@ -77,6 +77,7 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 
 | Requête | Accès | Rôle |
 |---|---|---|
+| `GET /shipping` | P | frais de livraison et seuil de gratuité |
 | `GET`, `DELETE /cart` | C | voir, vider le panier |
 | `PUT`, `DELETE /cart/items/{product_id}` | C | fixer la quantité, retirer |
 | `POST /orders` | C | commander le panier |

@@ -1,5 +1,6 @@
 //! Request and response bodies of the order routes.
 
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 use super::models::{Order, OrderItem, OrderStatus, PaymentMethod};
@@ -33,6 +34,17 @@ pub struct ListOrdersQuery {
     pub limit: Option<i64>,
     /// Number of orders to skip.
     pub offset: Option<i64>,
+}
+
+/// What the shop charges for shipping.
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ShippingTerms {
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub fee: Decimal,
+    /// Shipping is free from this amount after discounts.
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub free_threshold: Decimal,
 }
 
 #[derive(Serialize)]

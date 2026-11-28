@@ -47,6 +47,10 @@ impl ShippingRules {
         })
     }
 
+    pub fn terms(&self) -> (Decimal, Decimal) {
+        (self.fee, self.free_threshold)
+    }
+
     pub fn fee_for(&self, net: Decimal) -> Decimal {
         if net >= self.free_threshold {
             Decimal::new(0, 3)

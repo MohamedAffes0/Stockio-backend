@@ -82,3 +82,14 @@ async fn a_client_only_sees_their_own_orders() {
     })
     .await;
 }
+
+#[tokio::test]
+async fn anyone_reads_the_shipping_terms() {
+    run(|app| async move {
+        let (status, terms) = app.call("GET", "/shipping", None, None).await;
+        assert_eq!(status, StatusCode::OK);
+        // The defaults, without the environment variables.
+        assert_eq!(terms, json!({"fee": "7.000", "free_threshold": "150.000"}));
+    })
+    .await;
+}
