@@ -8,6 +8,6 @@ use sqlx::FromRow;
 pub struct Category {
     pub id: i32,
     pub name: String,
-    /// Name of the icon shown by the frontend.
+    /// Path of its SVG icon, under `/uploads/categories/`.
     pub icon: Option<String>,
 }

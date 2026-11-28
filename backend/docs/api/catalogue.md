@@ -4,7 +4,7 @@
 
 ## `GET /categories`
 
-`icon` est le nom de l'icône dessinée par le frontend (`wheat`, `cup-soda`…), `null` sans icône. Le frontend en affiche une par défaut si elle est vide ou inconnue.
+`icon` est le chemin d'un fichier SVG servi par le backend (`/uploads/categories/<nom>.svg`), `null` sans icône.
 
 ```bash
 curl "$API/categories"
@@ -17,7 +17,7 @@ Réponse `200` :
   {
     "id": 1,
     "name": "alimentaire",
-    "icon": "wheat"
+    "icon": "/uploads/categories/alimentaire.svg"
   },
   "…"
 ]
@@ -35,19 +35,19 @@ Réponse `200` :
 {
   "id": 1,
   "name": "alimentaire",
-  "icon": "wheat"
+  "icon": "/uploads/categories/alimentaire.svg"
 }
 ```
 
 ## `POST /categories`
 
-`icon` est facultative : lettres minuscules, chiffres, `-` et `_`, 32 caractères au plus (`422` sinon).
+Formulaire `multipart/form-data` : `name`, et le fichier `icon` (facultatif). L'icône est un SVG de 64 Ko au plus (`413`), sans script (`422`).
 
 ```bash
 curl -X POST "$API/categories" \
   -H "Authorization: Bearer $ADMIN" \
-  -H 'Content-Type: application/json' \
-  -d '{"name": "Artisanat", "icon": "tag"}'
+  -F 'name=Artisanat' \
+  -F 'icon=@artisanat.svg;type=image/svg+xml'
 ```
 
 Réponse `201` :
@@ -56,19 +56,18 @@ Réponse `201` :
 {
   "id": 13,
   "name": "Artisanat",
-  "icon": "tag"
+  "icon": "/uploads/categories/<uuid>.svg"
 }
 ```
 
 ## `PUT /categories/{id}`
 
-Remplace la catégorie : sans `icon` (ou avec `null`), l'icône est effacée.
+Même formulaire. Un nouveau fichier `icon` remplace l'ancien (qui est supprimé) ; sans fichier, l'icône actuelle est gardée.
 
 ```bash
 curl -X PUT "$API/categories/13" \
   -H "Authorization: Bearer $ADMIN" \
-  -H 'Content-Type: application/json' \
-  -d '{"name": "Artisanat tunisien", "icon": "tag"}'
+  -F 'name=Artisanat tunisien'
 ```
 
 Réponse `200` :
@@ -77,7 +76,7 @@ Réponse `200` :
 {
   "id": 13,
   "name": "Artisanat tunisien",
-  "icon": "tag"
+  "icon": "/uploads/categories/<uuid>.svg"
 }
 ```
 
@@ -446,7 +445,7 @@ Réponse : `204`, sans contenu.
 
 ## `DELETE /categories/{id}`
 
-Refusé (`409`) si la catégorie est utilisée.
+Refusé (`409`) si la catégorie est utilisée. Son fichier d'icône est supprimé avec elle.
 
 ```bash
 curl -X DELETE "$API/categories/14" \

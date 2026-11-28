@@ -1,14 +1,12 @@
-//! Request body of the category routes.
+//! Request body of the category routes (documentation only).
 
-use serde::Deserialize;
-
-#[derive(Deserialize)]
+/// `multipart/form-data` fields of `POST` and `PUT`.
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct CategoryInput {
+#[allow(dead_code)]
+pub struct CategoryUpload {
     /// Unique name.
     pub name: String,
-    /// Icon name: lower case letters, digits, `-` and `_`, 32 at most. Omit or
-    /// send `null` to leave empty.
-    #[cfg_attr(feature = "openapi", schema(example = "cup-soda"))]
-    pub icon: Option<String>,
+    /// SVG file, 64 KB at most, without script.
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = Binary))]
+    pub icon: Option<Vec<u8>>,
 }

@@ -41,3 +41,9 @@ flowchart LR
 - À la suppression, la base est mise à jour **avant** le fichier : une annulation ne perd jamais d'image.
 
 **Visibilité** : les fichiers sous `/uploads` sont publics. La liste des images d'un produit inactif est cachée, mais une adresse déjà connue reste accessible.
+
+## Icônes des catégories
+
+Un admin envoie un fichier SVG avec la catégorie (`/uploads/categories/<uuid>.svg`), 64 Ko au plus. Il est gardé tel quel, sans compression. Remplacer l'icône ou supprimer la catégorie efface l'ancien fichier.
+
+**Sécurité** : un SVG peut contenir du script. Un fichier avec une balise `<script` est refusé, mais ce contrôle n'est pas un nettoyage : la protection vient des en-têtes de `/uploads` (`Content-Security-Policy` avec `sandbox`, `nosniff`), qui empêchent tout script d'un fichier ouvert directement. Le frontend doit afficher une icône avec `<img>`, jamais insérer son contenu dans la page.
