@@ -60,7 +60,7 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 
 | Requête | Accès | Rôle |
 |---|---|---|
-| `GET /categories`, `/categories/{id}` | P | catégories |
+| `GET /categories`, `/categories/{id}` | P | catégories (`name`, `icon` facultative) |
 | `POST`, `PUT`, `DELETE /categories[/{id}]` | A | gestion |
 | `GET /products` (`q`, `category_id`), `/products/{id}` | P | produits, avec la promotion en cours |
 | `POST`, `PUT`, `DELETE /products[/{id}]` | A | gestion |

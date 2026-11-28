@@ -7,4 +7,8 @@ use serde::Deserialize;
 pub struct CategoryInput {
     /// Unique name.
     pub name: String,
+    /// Icon name: lower case letters, digits, `-` and `_`, 32 at most. Omit or
+    /// send `null` to leave empty.
+    #[cfg_attr(feature = "openapi", schema(example = "cup-soda"))]
+    pub icon: Option<String>,
 }
