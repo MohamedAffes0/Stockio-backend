@@ -2,6 +2,21 @@
 
 [← Liste des routes](../api.md)
 
+## `GET /shipping`
+
+```bash
+curl "$API/shipping"
+```
+
+Réponse `200` (la livraison est offerte à partir de `free_threshold`, remises déduites) :
+
+```json
+{
+  "fee": "7.000",
+  "free_threshold": "150.000"
+}
+```
+
 ## `PUT /cart/items/{product_id}`
 
 ```bash

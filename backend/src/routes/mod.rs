@@ -22,7 +22,7 @@ use crate::{
     },
     deliveries::{assignment_routes, delivery_routes, progress_routes},
     forecasts::{forecast_routes, job_routes},
-    orders::{checkout, order_routes, status_routes},
+    orders::{checkout, order_routes, shipping_routes, status_routes},
     products::{
         admin_routes,
         image_routes::{self, MAX_IMAGES},
@@ -73,6 +73,8 @@ pub fn router() -> Router<AppState> {
             "/cart/recommendations",
             get(recommendation_routes::cart_recommendations),
         )
+        // Shipping fee
+        .route("/shipping", get(shipping_routes::get_shipping))
         // Orders
         .route(
             "/orders",
