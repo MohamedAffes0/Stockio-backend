@@ -17,6 +17,12 @@ impl LocalStorage {
         Self { root: root.into() }
     }
 
+    /// Tests write in a temporary directory.
+    #[cfg(all(test, feature = "db-tests"))]
+    pub fn new(root: PathBuf) -> Self {
+        Self { root }
+    }
+
     pub fn root(&self) -> &PathBuf {
         &self.root
     }
@@ -30,7 +36,7 @@ impl LocalStorage {
         urls: &mut Vec<String>,
     ) -> io::Result<()> {
         // `join_all` lets every write finish, so none is left unreported.
-        let results = join_all(files.iter().map(|file| self.save(folder, file))).await;
+        let results = join_all(files.iter().map(|file| self.save(folder, "webp", file))).await;
 
         let mut failure = None;
         for result in results {
@@ -42,12 +48,12 @@ impl LocalStorage {
         failure.map_or(Ok(()), Err)
     }
 
-    /// Writes a WebP file under a unique name and returns its public URL.
-    async fn save(&self, folder: &str, data: &[u8]) -> io::Result<String> {
+    /// Writes a file under a unique name and returns its public URL.
+    pub async fn save(&self, folder: &str, extension: &str, data: &[u8]) -> io::Result<String> {
         let dir = self.root.join(folder);
         fs::create_dir_all(&dir).await?;
 
-        let name = format!("{}.webp", Uuid::new_v4());
+        let name = format!("{}.{extension}", Uuid::new_v4());
         let path = dir.join(&name);
         if let Err(error) = fs::write(&path, data).await {
             // A partial file (disk full) must not stay behind.

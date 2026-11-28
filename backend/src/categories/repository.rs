@@ -25,28 +25,41 @@ pub async fn insert(pool: &PgPool, name: &str, icon: Option<&str>) -> sqlx::Resu
         .await
 }
 
-/// Returns `None` if the category does not exist.
+/// Keeps the current icon when `icon` is `None`. Returns the saved category and
+/// its former icon, or `None` if the category does not exist.
 pub async fn update(
     pool: &PgPool,
     id: i32,
     name: &str,
     icon: Option<&str>,
-) -> sqlx::Result<Option<Category>> {
-    sqlx::query_as(
-        "UPDATE categories SET name = $2, icon = $3 WHERE id = $1 RETURNING id, name, icon",
+) -> sqlx::Result<Option<(Category, Option<String>)>> {
+    let mut tx = pool.begin().await?;
+    // Locked so that two replacements cannot return the same former icon.
+    let former: Option<Option<String>> =
+        sqlx::query_scalar("SELECT icon FROM categories WHERE id = $1 FOR UPDATE")
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    let Some(former) = former else {
+        return Ok(None);
+    };
+    let category = sqlx::query_as(
+        "UPDATE categories SET name = $2, icon = COALESCE($3, icon) WHERE id = $1
+            RETURNING id, name, icon",
     )
     .bind(id)
     .bind(name)
     .bind(icon)
-    .fetch_optional(pool)
-    .await
+    .fetch_one(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(Some((category, former)))
 }
 
-/// Returns `false` if the category does not exist.
-pub async fn delete(pool: &PgPool, id: i32) -> sqlx::Result<bool> {
-    let result = sqlx::query("DELETE FROM categories WHERE id = $1")
+/// Returns the icon of the removed category, or `None` if it does not exist.
+pub async fn delete(pool: &PgPool, id: i32) -> sqlx::Result<Option<Option<String>>> {
+    sqlx::query_scalar("DELETE FROM categories WHERE id = $1 RETURNING icon")
         .bind(id)
-        .execute(pool)
-        .await?;
-    Ok(result.rows_affected() == 1)
+        .fetch_optional(pool)
+        .await
 }

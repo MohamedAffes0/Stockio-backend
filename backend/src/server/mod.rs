@@ -1,11 +1,12 @@
 pub mod db;
 pub mod seed;
+mod uploads;
 
 use std::env;
 
 use axum::extract::FromRef;
 use sqlx::PgPool;
-use tower_http::{services::ServeDir, trace::TraceLayer};
+use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
 
 use crate::{
@@ -41,7 +42,7 @@ pub async fn run(state: AppState) -> anyhow::Result<()> {
     let bind_addr = env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:3000".into());
 
     let app = routes::router()
-        .nest_service("/uploads", ServeDir::new(state.storage.root()))
+        .nest("/uploads", uploads::router(state.storage.root()))
         .layer(TraceLayer::new_for_http())
         .with_state(state);
 

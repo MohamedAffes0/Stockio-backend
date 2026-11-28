@@ -1,6 +1,6 @@
 //! The application served in memory, with the accounts and data tests need.
 
-use std::{env, str::FromStr};
+use std::{env, path::PathBuf, str::FromStr};
 
 use axum::{
     Router,
@@ -28,6 +28,8 @@ pub const PASSWORD: &str = "Password123";
 pub struct TestApp {
     router: Router,
     pub pool: PgPool,
+    /// Upload directory of this test.
+    pub uploads: PathBuf,
 }
 
 /// Runs `test` on an empty database, dropped afterwards even if the test fails.
@@ -46,6 +48,7 @@ where
         .await
         .expect("cannot connect to the test database");
     db::run_migrations(&pool).await.expect("migrations failed");
+    let uploads = env::temp_dir().join(&name);
     let state = AppState {
         pool: pool.clone(),
         jwt: JwtService::new(
@@ -53,7 +56,7 @@ where
             Duration::hours(1),
             Duration::days(1),
         ),
-        storage: LocalStorage::from_env(),
+        storage: LocalStorage::new(uploads.clone()),
         shipping: ShippingRules::from_env().expect("invalid shipping settings"),
         // Nothing listens on port 1: no test reaches a real ML service.
         ml: MlClient::new("http://127.0.0.1:1").expect("cannot build the ML client"),
@@ -62,12 +65,15 @@ where
     let app = TestApp {
         router: routes::router().with_state(state),
         pool: pool.clone(),
+        uploads: uploads.clone(),
     };
 
     // In a task, so that a failed assertion does not skip the cleanup.
     let result = tokio::spawn(test(app)).await;
     pool.close().await;
     admin_command(&server, format!("DROP DATABASE {name} WITH (FORCE)")).await;
+    // Absent when the test uploaded nothing.
+    let _ = std::fs::remove_dir_all(&uploads);
     if let Err(error) = result {
         std::panic::resume_unwind(error.into_panic());
     }
@@ -103,10 +109,14 @@ impl TestApp {
                 .body(Body::from(body.to_string())),
             None => request.body(Body::empty()),
         };
+        self.send(request.expect("invalid request")).await
+    }
+
+    async fn send(&self, request: Request<Body>) -> (StatusCode, Value) {
         let response = self
             .router
             .clone()
-            .oneshot(request.expect("invalid request"))
+            .oneshot(request)
             .await
             .expect("the router never fails");
         let status = response.status();
@@ -117,6 +127,39 @@ impl TestApp {
             status,
             serde_json::from_slice(&bytes).unwrap_or(Value::Null),
         )
+    }
+
+    /// Sends the category form: a name and possibly an SVG icon.
+    pub async fn send_category(
+        &self,
+        method: &str,
+        path: &str,
+        token: &str,
+        name: &str,
+        icon: Option<&str>,
+    ) -> (StatusCode, Value) {
+        const BOUNDARY: &str = "stockio-test";
+        let mut body = format!(
+            "--{BOUNDARY}\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\n{name}\r\n"
+        );
+        if let Some(icon) = icon {
+            body.push_str(&format!(
+                "--{BOUNDARY}\r\nContent-Disposition: form-data; name=\"icon\"; \
+                    filename=\"icon.svg\"\r\nContent-Type: image/svg+xml\r\n\r\n{icon}\r\n"
+            ));
+        }
+        body.push_str(&format!("--{BOUNDARY}--\r\n"));
+
+        let request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::AUTHORIZATION, format!("Bearer {token}"))
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={BOUNDARY}"),
+            )
+            .body(Body::from(body));
+        self.send(request.expect("invalid request")).await
     }
 
     /// Calls and checks the status.
@@ -171,15 +214,10 @@ impl TestApp {
     /// A product at 10.000 TND in its own category; returns its id.
     pub async fn product(&self, admin: &str, stock: i32) -> i64 {
         let code = Uuid::new_v4().simple().to_string();
-        let category = self
-            .expect(
-                StatusCode::CREATED,
-                "POST",
-                "/categories",
-                admin,
-                Some(json!({"name": code})),
-            )
+        let (status, category) = self
+            .send_category("POST", "/categories", admin, &code, None)
             .await;
+        assert_eq!(status, StatusCode::CREATED, "category: {category}");
         let mut body = product_body(&code, &category["id"], true);
         body["stock_quantity"] = json!(stock);
         let product = self
