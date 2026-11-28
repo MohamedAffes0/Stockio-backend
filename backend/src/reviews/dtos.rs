@@ -28,6 +28,10 @@ pub struct ReviewList {
     /// Average of all the ratings, `null` without any.
     pub average: Option<f64>,
     pub total: i64,
+    /// Number of ratings of 1, 2, 3, 4 and 5, in this order.
+    pub distribution: Vec<i64>,
+    /// Rating given by the connected client, `null` for anyone else or without one.
+    pub own_rating: Option<i16>,
     /// Most recent first.
     pub items: Vec<Review>,
 }

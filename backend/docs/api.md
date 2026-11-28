@@ -69,7 +69,7 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `POST /products/{id}/images` · `DELETE .../{file}` | A | ajout, suppression |
 | `GET /promotions`, `/promotions/{id}` | P | promotions |
 | `POST`, `PUT`, `DELETE /promotions[/{id}]` | A | gestion |
-| `GET /products/{id}/reviews` | P | notes et moyenne |
+| `GET /products/{id}/reviews` | P | notes, moyenne, répartition ; note du client connecté |
 | `PUT /products/{id}/review` `{rating}` | C | noter un produit reçu |
 | `DELETE /reviews/{id}` | auteur ou A | suppression |
 

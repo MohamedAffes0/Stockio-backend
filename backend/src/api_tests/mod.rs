@@ -9,3 +9,4 @@ mod coupons;
 mod deliveries;
 mod orders;
 mod products;
+mod reviews;

@@ -16,7 +16,8 @@ use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::m
 const DEFAULT_PAGE_SIZE: i64 = 20;
 const MAX_PAGE_SIZE: i64 = 100;
 
-/// `GET /products/{id}/reviews`: ratings of a product and their average.
+/// `GET /products/{id}/reviews`: ratings of a product and their average, with
+/// the caller's own for a client.
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
@@ -40,7 +41,7 @@ pub async fn list_reviews(
     Query(query): Query<ListReviewsQuery>,
 ) -> Result<Json<ReviewList>, StatusCode> {
     // As for the product itself, only admins see the inactive ones.
-    let is_admin = user.is_some_and(|user| user.role == Role::Admin);
+    let is_admin = user.as_ref().is_some_and(|user| user.role == Role::Admin);
     if !repository::product_exists(&pool, id, is_admin)
         .await
         .map_err(database_error)?
@@ -56,12 +57,20 @@ pub async fn list_reviews(
     let items = repository::list(&pool, id, limit, offset)
         .await
         .map_err(database_error)?;
-    let (total, average) = repository::summary(&pool, id)
+    let (total, average, distribution) = repository::summary(&pool, id)
         .await
         .map_err(database_error)?;
+    let own_rating = match user.filter(|user| user.role == Role::Client) {
+        Some(user) => repository::rating_of(&pool, user.user_id, id)
+            .await
+            .map_err(database_error)?,
+        None => None,
+    };
     Ok(Json(ReviewList {
         average,
         total,
+        distribution,
+        own_rating,
         items,
     }))
 }
