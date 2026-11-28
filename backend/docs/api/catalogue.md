@@ -4,6 +4,8 @@
 
 ## `GET /categories`
 
+`icon` est le nom de l'icône dessinée par le frontend (`wheat`, `cup-soda`…), `null` sans icône. Le frontend en affiche une par défaut si elle est vide ou inconnue.
+
 ```bash
 curl "$API/categories"
 ```
@@ -14,7 +16,8 @@ Réponse `200` :
 [
   {
     "id": 1,
-    "name": "alimentaire"
+    "name": "alimentaire",
+    "icon": "wheat"
   },
   "…"
 ]
@@ -31,17 +34,20 @@ Réponse `200` :
 ```json
 {
   "id": 1,
-  "name": "alimentaire"
+  "name": "alimentaire",
+  "icon": "wheat"
 }
 ```
 
 ## `POST /categories`
 
+`icon` est facultative : lettres minuscules, chiffres, `-` et `_`, 32 caractères au plus (`422` sinon).
+
 ```bash
 curl -X POST "$API/categories" \
   -H "Authorization: Bearer $ADMIN" \
   -H 'Content-Type: application/json' \
-  -d '{"name": "Artisanat"}'
+  -d '{"name": "Artisanat", "icon": "tag"}'
 ```
 
 Réponse `201` :
@@ -49,17 +55,20 @@ Réponse `201` :
 ```json
 {
   "id": 13,
-  "name": "Artisanat"
+  "name": "Artisanat",
+  "icon": "tag"
 }
 ```
 
 ## `PUT /categories/{id}`
 
+Remplace la catégorie : sans `icon` (ou avec `null`), l'icône est effacée.
+
 ```bash
 curl -X PUT "$API/categories/13" \
   -H "Authorization: Bearer $ADMIN" \
   -H 'Content-Type: application/json' \
-  -d '{"name": "Artisanat tunisien"}'
+  -d '{"name": "Artisanat tunisien", "icon": "tag"}'
 ```
 
 Réponse `200` :
@@ -67,7 +76,8 @@ Réponse `200` :
 ```json
 {
   "id": 13,
-  "name": "Artisanat tunisien"
+  "name": "Artisanat tunisien",
+  "icon": "tag"
 }
 ```
 

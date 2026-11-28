@@ -1,4 +1,4 @@
-//! Creation, renaming and deletion of categories (admin).
+//! Creation, update and deletion of categories (admin).
 
 use axum::{
     Json,
@@ -7,7 +7,7 @@ use axum::{
 };
 use sqlx::PgPool;
 
-use super::{dtos::CategoryInput, models::Category, repository};
+use super::{dtos::CategoryInput, models::Category, repository, validation::icon_name};
 use crate::{
     auth::extractor::AuthenticatedUser,
     errors::database_error,
@@ -28,7 +28,7 @@ use crate::{
             (status = 401, description = "Missing or invalid access token"),
             (status = 403, description = "Not an admin"),
             (status = 409, description = "Name already used"),
-            (status = 422, description = "Missing or blank name"),
+            (status = 422, description = "Missing or blank name, or invalid icon"),
             (status = 500, description = "Internal error")
         )
     )
@@ -40,14 +40,15 @@ pub async fn create_category(
 ) -> Result<(StatusCode, Json<Category>), StatusCode> {
     user.require(Role::Admin)?;
     let name = required(&input.name)?;
+    let icon = icon_name(input.icon.as_deref())?;
 
-    let category = repository::insert(&pool, name)
+    let category = repository::insert(&pool, name, icon)
         .await
         .map_err(database_error)?;
     Ok((StatusCode::CREATED, Json(category)))
 }
 
-/// `PUT /categories/{id}`: renames a category (admin).
+/// `PUT /categories/{id}`: replaces the name and icon of a category (admin).
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
@@ -63,7 +64,7 @@ pub async fn create_category(
             (status = 403, description = "Not an admin"),
             (status = 404, description = "Unknown category"),
             (status = 409, description = "Name already used"),
-            (status = 422, description = "Missing or blank name"),
+            (status = 422, description = "Missing or blank name, or invalid icon"),
             (status = 500, description = "Internal error")
         )
     )
@@ -76,8 +77,9 @@ pub async fn update_category(
 ) -> Result<Json<Category>, StatusCode> {
     user.require(Role::Admin)?;
     let name = required(&input.name)?;
+    let icon = icon_name(input.icon.as_deref())?;
 
-    repository::rename(&pool, id, name)
+    repository::update(&pool, id, name, icon)
         .await
         .map_err(database_error)?
         .map(Json)

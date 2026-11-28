@@ -4,6 +4,7 @@
 
 mod app;
 mod auth;
+mod categories;
 mod coupons;
 mod deliveries;
 mod orders;
