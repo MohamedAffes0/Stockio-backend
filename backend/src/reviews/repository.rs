@@ -39,14 +39,31 @@ pub async fn list(
     .await
 }
 
-/// Number of reviews and their average, rounded to one decimal.
-pub async fn summary(pool: &PgPool, product_id: i64) -> sqlx::Result<(i64, Option<f64>)> {
+/// Number of reviews, their average rounded to one decimal, and the number of
+/// each rating from 1 to 5.
+pub async fn summary(pool: &PgPool, product_id: i64) -> sqlx::Result<(i64, Option<f64>, Vec<i64>)> {
     sqlx::query_as(
-        "SELECT COUNT(*), ROUND(AVG(rating), 1)::float8 FROM reviews WHERE product_id = $1",
+        "SELECT COUNT(*), ROUND(AVG(rating), 1)::float8,
+                ARRAY[COUNT(*) FILTER (WHERE rating = 1), COUNT(*) FILTER (WHERE rating = 2),
+                    COUNT(*) FILTER (WHERE rating = 3), COUNT(*) FILTER (WHERE rating = 4),
+                    COUNT(*) FILTER (WHERE rating = 5)]
+            FROM reviews WHERE product_id = $1",
     )
     .bind(product_id)
     .fetch_one(pool)
     .await
+}
+
+pub async fn rating_of(
+    pool: &PgPool,
+    client_id: i64,
+    product_id: i64,
+) -> sqlx::Result<Option<i16>> {
+    sqlx::query_scalar("SELECT rating FROM reviews WHERE client_id = $1 AND product_id = $2")
+        .bind(client_id)
+        .bind(product_id)
+        .fetch_optional(pool)
+        .await
 }
 
 /// Whether a delivered order of the client contains the product.

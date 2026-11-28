@@ -663,6 +663,8 @@ Réponse `200` :
 {
   "average": 4.0,
   "total": 1,
+  "distribution": [0, 0, 0, 1, 0],
+  "own_rating": null,
   "items": [
     {
       "id": 21872,
@@ -674,6 +676,9 @@ Réponse `200` :
   ]
 }
 ```
+
+`distribution` donne le nombre de notes de 1, 2, 3, 4 puis 5. Avec le jeton d'un client,
+`own_rating` donne sa propre note.
 
 ## `DELETE /reviews/{id}`
 
