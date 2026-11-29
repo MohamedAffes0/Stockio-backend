@@ -3,7 +3,7 @@
 use chrono::NaiveDate;
 use sqlx::PgPool;
 
-use super::dtos::{DailyForecast, ProductDemand};
+use super::dtos::{DailyForecast, ProductDemand, Sort};
 
 /// SQL: `$1` first day, `$2` number of days, `$3` category. Active products only.
 macro_rules! in_window {
@@ -27,16 +27,22 @@ pub async fn first_day(pool: &PgPool, from: Option<NaiveDate>) -> sqlx::Result<N
         .await
 }
 
-pub async fn last_date(pool: &PgPool) -> sqlx::Result<Option<NaiveDate>> {
-    sqlx::query_scalar("SELECT MAX(target_date) FROM demand_forecasts")
-        .fetch_one(pool)
-        .await
+/// Last day forecast for any product, and model of the latest computation.
+pub async fn latest(pool: &PgPool) -> sqlx::Result<(Option<NaiveDate>, Option<String>)> {
+    sqlx::query_as(
+        "SELECT MAX(target_date),
+                (SELECT model_version FROM demand_forecasts ORDER BY generated_at DESC LIMIT 1)
+            FROM demand_forecasts",
+    )
+    .fetch_one(pool)
+    .await
 }
 
 pub async fn list(
     pool: &PgPool,
     window: &Window,
     category_id: Option<i32>,
+    sort: Sort,
     limit: i64,
     offset: i64,
 ) -> sqlx::Result<Vec<ProductDemand>> {
@@ -47,13 +53,21 @@ pub async fn list(
                 ROUND((p.stock_quantity / NULLIF(AVG(f.predicted_qty), 0))::numeric, 1)::float8
                     AS cover_days ",
         in_window!(),
-        "GROUP BY p.id ORDER BY cover_days ASC NULLS LAST, p.id LIMIT $4 OFFSET $5"
+        // `$6` is the sort; descending ones are negated.
+        "GROUP BY p.id
+            ORDER BY CASE $6
+                    WHEN 'demand_desc' THEN -SUM(f.predicted_qty)
+                    WHEN 'cover_desc' THEN -(p.stock_quantity / NULLIF(AVG(f.predicted_qty), 0))
+                    ELSE p.stock_quantity / NULLIF(AVG(f.predicted_qty), 0)
+                END ASC NULLS LAST, p.id
+            LIMIT $4 OFFSET $5"
     ))
     .bind(window.from)
     .bind(window.days)
     .bind(category_id)
     .bind(limit)
     .bind(offset)
+    .bind(sort.as_str())
     .fetch_all(pool)
     .await
 }

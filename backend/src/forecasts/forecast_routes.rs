@@ -33,7 +33,8 @@ async fn window(
     })
 }
 
-/// `GET /forecasts`: expected demand per product, most urgent first (admin).
+/// `GET /forecasts`: expected demand per product, most urgent first by default
+/// (admin).
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
@@ -64,17 +65,20 @@ pub async fn list_forecasts(
         .clamp(1, MAX_PAGE_SIZE);
     let offset = query.offset.unwrap_or(0).max(0);
 
-    let items = repository::list(&pool, &window, query.category_id, limit, offset)
+    let sort = query.sort.unwrap_or_default();
+    let items = repository::list(&pool, &window, query.category_id, sort, limit, offset)
         .await
         .map_err(database_error)?;
     let total = repository::count(&pool, &window, query.category_id)
         .await
         .map_err(database_error)?;
-    let last_forecast_date = repository::last_date(&pool).await.map_err(database_error)?;
+    let (last_forecast_date, model_version) =
+        repository::latest(&pool).await.map_err(database_error)?;
     Ok(Json(ForecastList {
         from: window.from,
         days: window.days,
         last_forecast_date,
+        model_version,
         items,
         total,
     }))

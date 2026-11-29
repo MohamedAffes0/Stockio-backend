@@ -8,6 +8,7 @@ mod auth;
 mod categories;
 mod coupons;
 mod deliveries;
+mod forecasts;
 mod orders;
 mod products;
 mod reviews;

@@ -14,6 +14,30 @@ pub struct WindowQuery {
     pub days: Option<i32>,
 }
 
+/// Order of the products; those without any demand come last.
+#[derive(Clone, Copy, Default, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum Sort {
+    /// Shortest cover first.
+    #[default]
+    CoverAsc,
+    /// Longest cover first.
+    CoverDesc,
+    /// Highest expected demand first.
+    DemandDesc,
+}
+
+impl Sort {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::CoverAsc => "cover_asc",
+            Self::CoverDesc => "cover_desc",
+            Self::DemandDesc => "demand_desc",
+        }
+    }
+}
+
 #[derive(Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
 #[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
@@ -23,6 +47,9 @@ pub struct ListForecastsQuery {
     /// Number of days: 28 by default, 90 at most.
     pub days: Option<i32>,
     pub category_id: Option<i32>,
+    /// `cover_asc` by default.
+    #[cfg_attr(feature = "openapi", param(inline))]
+    pub sort: Option<Sort>,
     /// Page size: 20 by default, 100 at most.
     pub limit: Option<i64>,
     /// Number of products to skip.
@@ -52,7 +79,9 @@ pub struct ForecastList {
     pub days: i32,
     /// Last day forecast for any product: older than `from` means outdated.
     pub last_forecast_date: Option<NaiveDate>,
-    /// Shortest cover first.
+    /// Model of the latest computed forecasts, `null` without any.
+    pub model_version: Option<String>,
+    /// In the requested order.
     pub items: Vec<ProductDemand>,
     /// Number of products with a forecast in the window.
     pub total: i64,

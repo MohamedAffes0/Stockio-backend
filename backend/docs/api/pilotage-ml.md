@@ -118,6 +118,11 @@ Réponse `200` :
 
 ## `GET /forecasts`
 
+Paramètres : `from`, `days`, `category_id`, `limit`, `offset` et `sort` :
+`cover_asc` (couverture la plus courte d'abord, par défaut), `cover_desc` ou
+`demand_desc` (plus forte demande prévue). Les produits sans demande viennent en
+dernier.
+
 ```bash
 curl "$API/forecasts?days=7&limit=2" \
   -H "Authorization: Bearer $ADMIN"
@@ -130,6 +135,7 @@ Réponse `200` :
   "from": "2026-11-29",
   "days": 7,
   "last_forecast_date": "2026-12-27",
+  "model_version": "demand-20261129-28j",
   "items": [
     {
       "product_id": 154,
