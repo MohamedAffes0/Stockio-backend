@@ -28,6 +28,7 @@ Réponse `200` :
   },
   "new_clients": 1,
   "current": {
+    "pending_orders": 12,
     "orders_to_process": 52,
     "deliveries_in_progress": 300,
     "out_of_stock": 23,

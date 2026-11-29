@@ -62,6 +62,7 @@ pub async fn new_clients(pool: &PgPool, period: Period) -> sqlx::Result<i64> {
 pub async fn current_state(pool: &PgPool) -> sqlx::Result<CurrentState> {
     sqlx::query_as(
         "SELECT
+            (SELECT COUNT(*) FROM orders WHERE status = 'pending') AS pending_orders,
             (SELECT COUNT(*) FROM orders WHERE status IN ('pending', 'confirmed'))
                 AS orders_to_process,
             (SELECT COUNT(*) FROM deliveries WHERE status IN ('assigned', 'in_transit'))

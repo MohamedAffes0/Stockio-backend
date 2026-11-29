@@ -10,3 +10,4 @@ mod deliveries;
 mod orders;
 mod products;
 mod reviews;
+mod stats;

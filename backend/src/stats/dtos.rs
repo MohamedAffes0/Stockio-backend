@@ -49,6 +49,8 @@ pub struct OrderFigures {
 #[derive(Serialize, FromRow)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CurrentState {
+    /// Orders waiting for their confirmation.
+    pub pending_orders: i64,
     /// Orders pending or confirmed.
     pub orders_to_process: i64,
     /// Deliveries assigned or in transit.
