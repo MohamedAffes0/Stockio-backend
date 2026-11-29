@@ -2,6 +2,7 @@
 //! `TEST_DATABASE_URL=... cargo test --features db-tests`.
 //! Each test works in its own database, created and then dropped.
 
+mod alerts;
 mod app;
 mod auth;
 mod categories;

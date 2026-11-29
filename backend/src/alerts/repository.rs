@@ -12,7 +12,29 @@ macro_rules! columns {
                     WHEN 'product' THEN (SELECT name FROM products WHERE id = a.entity_id)
                     WHEN 'client' THEN (SELECT full_name FROM users WHERE id = a.entity_id)
                 END AS entity_name,
-                a.severity, a.message, a.created_at, a.resolved_at "
+                a.severity, a.message, a.created_at, a.resolved_at,
+                CASE a.entity_type WHEN 'product' THEN (
+                    SELECT json_build_object(
+                            'sku', p.sku,
+                            'stock_quantity', p.stock_quantity,
+                            'supplier_lead_days', p.supplier_lead_days,
+                            'reorder_point', p.reorder_point,
+                            'mean_daily', (SELECT AVG(predicted_qty)::float8
+                                FROM demand_forecasts WHERE product_id = p.id))
+                        FROM products p WHERE p.id = a.entity_id
+                ) END AS product,
+                CASE a.entity_type WHEN 'delivery' THEN (
+                    SELECT json_build_object(
+                            'governorate', o.governorate,
+                            'carrier_name', u.full_name,
+                            'status', d.status,
+                            'promised_at', d.promised_at,
+                            'distance_km', d.distance_km::float8)
+                        FROM deliveries d
+                            JOIN orders o ON o.id = d.order_id
+                            LEFT JOIN users u ON u.id = d.carrier_id
+                        WHERE d.id = a.entity_id
+                ) END AS delivery "
     };
 }
 
@@ -38,7 +60,7 @@ pub async fn list(
     limit: i64,
     offset: i64,
 ) -> sqlx::Result<Vec<Alert>> {
-    sqlx::query_as(concat!(
+    sqlx::query_as::<_, Alert>(concat!(
         columns!(),
         filtered!(),
         "ORDER BY CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END,
@@ -51,6 +73,7 @@ pub async fn list(
     .bind(offset)
     .fetch_all(pool)
     .await
+    .map(|alerts| alerts.into_iter().map(Alert::completed).collect())
 }
 
 pub async fn count(pool: &PgPool, filter: &Filter) -> sqlx::Result<i64> {
@@ -75,6 +98,7 @@ pub async fn resolve(pool: &PgPool, id: i64) -> sqlx::Result<Option<Alert>> {
     .bind(id)
     .fetch_optional(pool)
     .await
+    .map(|alert: Option<Alert>| alert.map(Alert::completed))
 }
 
 pub async fn exists(pool: &PgPool, id: i64) -> sqlx::Result<bool> {

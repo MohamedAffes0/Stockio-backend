@@ -189,6 +189,14 @@ curl "$API/alerts?type=stockout_risk&limit=2" \
   -H "Authorization: Bearer $ADMIN"
 ```
 
+`product` décrit l'état **actuel** du produit : `mean_daily` est la demande
+journalière prévue (`null` sans prévision), `cover_days` la durée du stock à ce
+rythme, `suggested_quantity` la quantité à commander (même règle que le service
+ML : délai fournisseur + 14 jours de demande, moins le stock ; `null` si le
+stock couvre le délai). Pour une alerte de retard, `product` vaut `null` et
+`delivery` contient `governorate`, `carrier_name`, `status`, `promised_at` et
+`distance_km`.
+
 Réponse `200` :
 
 ```json
@@ -203,7 +211,17 @@ Réponse `200` :
       "severity": "critical",
       "message": "Stock épuisé (Pansements Nature Plus lot de 3). Commander 3 unités recommandé.",
       "created_at": "2026-11-29T09:50:47.434473Z",
-      "resolved_at": null
+      "resolved_at": null,
+      "product": {
+        "sku": "SAN-0743",
+        "stock_quantity": 0,
+        "supplier_lead_days": 9,
+        "reorder_point": 5,
+        "mean_daily": 0.12,
+        "cover_days": 0.0,
+        "suggested_quantity": 3
+      },
+      "delivery": null
     },
     "…"
   ],
@@ -230,7 +248,9 @@ Réponse `200` :
   "severity": "critical",
   "message": "Stock épuisé (Pansements Nature Plus lot de 3). Commander 3 unités recommandé.",
   "created_at": "2026-11-29T09:50:47.434473Z",
-  "resolved_at": "2026-11-29T09:50:50.656076Z"
+  "resolved_at": "2026-11-29T09:50:50.656076Z",
+  "product": { "…": "…" },
+  "delivery": null
 }
 ```
 

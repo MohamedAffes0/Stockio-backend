@@ -2,7 +2,9 @@
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
+use sqlx::{FromRow, types::Json};
+
+use super::subjects::{DeliverySubject, ProductSubject};
 
 #[derive(Clone, Copy, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -97,6 +99,22 @@ pub struct Alert {
     pub message: String,
     pub created_at: DateTime<Utc>,
     pub resolved_at: Option<DateTime<Utc>>,
+    /// Current state of the product, `null` for another entity.
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<ProductSubject>))]
+    pub product: Option<Json<ProductSubject>>,
+    /// `null` unless the alert is about a delivery.
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<DeliverySubject>))]
+    pub delivery: Option<Json<DeliverySubject>>,
+}
+
+impl Alert {
+    /// Fills what SQL does not compute.
+    pub fn completed(mut self) -> Self {
+        if let Some(product) = &mut self.product {
+            product.complete();
+        }
+        self
+    }
 }
 
 #[derive(Serialize)]
