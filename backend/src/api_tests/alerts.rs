@@ -37,6 +37,12 @@ async fn a_stock_alert_describes_its_product_and_closes_once() {
         assert_eq!(subject["suggested_quantity"], 30);
         assert!(list["items"][0]["delivery"].is_null());
 
+        for (id, total) in [(product, 1), (product + 1, 0)] {
+            let path = format!("/alerts?product_id={id}");
+            let found = app.expect(StatusCode::OK, "GET", &path, &admin, None).await;
+            assert_eq!(found["total"], total, "{path}");
+        }
+
         let resolve = format!("/alerts/{alert}/resolve");
         let resolved = app
             .expect(StatusCode::OK, "PUT", &resolve, &admin, None)

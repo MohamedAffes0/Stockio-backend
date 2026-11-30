@@ -44,6 +44,7 @@ pub async fn list_alerts(
         alert_type: query.alert_type.map(AlertType::as_str),
         severity: query.severity.map(Severity::as_str),
         resolved: query.status.unwrap_or_default().resolved(),
+        product_id: query.product_id,
     };
     let limit = query
         .limit

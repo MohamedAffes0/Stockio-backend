@@ -79,6 +79,8 @@ pub struct ListAlertsQuery {
     /// `open` by default.
     #[cfg_attr(feature = "openapi", param(inline))]
     pub status: Option<Status>,
+    /// Only the alerts about this product.
+    pub product_id: Option<i64>,
     /// Page size: 20 by default, 100 at most.
     pub limit: Option<i64>,
     /// Number of alerts to skip.

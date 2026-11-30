@@ -190,6 +190,8 @@ Réponse : `202`, sans contenu.
 
 ## `GET /alerts`
 
+Paramètres : `type`, `severity`, `status` (`open` par défaut), `product_id` (les alertes d'un produit), `limit`, `offset`.
+
 ```bash
 curl "$API/alerts?type=stockout_risk&limit=2" \
   -H "Authorization: Bearer $ADMIN"

@@ -97,7 +97,7 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | Requête | Accès | Rôle |
 |---|---|---|
 | `GET /stats/overview`, `/stats/sales`, `/stats/top-products` | A | tableau de bord (`from`, `to`) |
-| `GET /alerts` · `PUT /alerts/{id}/resolve` | A | alertes |
+| `GET /alerts` (`product_id`, …) · `PUT /alerts/{id}/resolve` | A | alertes |
 | `POST /alerts/refresh` | A | recalculer les alertes de stock |
 | `GET /forecasts`, `/products/{id}/forecast` | A | prévisions de demande |
 | `POST /forecasts/refresh` · `GET /forecasts/status` | A | relancer, suivre le calcul |

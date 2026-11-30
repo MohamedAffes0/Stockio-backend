@@ -38,13 +38,14 @@ macro_rules! columns {
     };
 }
 
-/// SQL: `$1` type, `$2` severity, `$3` resolved or not.
+/// SQL: `$1` type, `$2` severity, `$3` resolved or not, `$4` product.
 macro_rules! filtered {
     () => {
         "FROM alerts a
             WHERE ($1::text IS NULL OR a.alert_type = $1)
                 AND ($2::text IS NULL OR a.severity = $2)
-                AND ($3::bool IS NULL OR (a.resolved_at IS NOT NULL) = $3) "
+                AND ($3::bool IS NULL OR (a.resolved_at IS NOT NULL) = $3)
+                AND ($4::bigint IS NULL OR (a.entity_type = 'product' AND a.entity_id = $4)) "
     };
 }
 
@@ -52,6 +53,7 @@ pub struct Filter {
     pub alert_type: Option<&'static str>,
     pub severity: Option<&'static str>,
     pub resolved: Option<bool>,
+    pub product_id: Option<i64>,
 }
 
 pub async fn list(
@@ -64,11 +66,12 @@ pub async fn list(
         columns!(),
         filtered!(),
         "ORDER BY CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END,
-            a.created_at DESC, a.id DESC LIMIT $4 OFFSET $5"
+            a.created_at DESC, a.id DESC LIMIT $5 OFFSET $6"
     ))
     .bind(filter.alert_type)
     .bind(filter.severity)
     .bind(filter.resolved)
+    .bind(filter.product_id)
     .bind(limit)
     .bind(offset)
     .fetch_all(pool)
@@ -81,6 +84,7 @@ pub async fn count(pool: &PgPool, filter: &Filter) -> sqlx::Result<i64> {
         .bind(filter.alert_type)
         .bind(filter.severity)
         .bind(filter.resolved)
+        .bind(filter.product_id)
         .fetch_one(pool)
         .await
 }
