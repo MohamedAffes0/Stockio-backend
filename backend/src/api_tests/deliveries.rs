@@ -105,6 +105,10 @@ async fn a_delivery_moves_its_order_to_delivered_and_paid() {
             .expect(StatusCode::OK, "GET", &path, &client, None)
             .await;
         assert_eq!(seen["status"], "delivered");
+        assert!(seen["paid_at"].is_string());
+        assert_eq!(seen["delivery"]["id"], delivery["id"]);
+        assert_eq!(seen["delivery"]["carrier_company"], "Express");
+        assert_eq!(seen["delivery"]["status"], "delivered");
         let payment: String =
             sqlx::query_scalar("SELECT status FROM transactions WHERE order_id = $1")
                 .bind(order.as_i64().unwrap())

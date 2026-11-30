@@ -82,7 +82,7 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET`, `DELETE /cart` | C | voir, vider le panier |
 | `PUT`, `DELETE /cart/items/{product_id}` | C | fixer la quantité, retirer |
 | `POST /orders` | C | commander le panier |
-| `GET /orders`, `/orders/{id}` | C (les siennes), A | commandes (`status`, `limit`, `offset`), avec `client_name` et `item_count` |
+| `GET /orders`, `/orders/{id}` | C (les siennes), A | commandes (`status`, `limit`, `offset`), avec le client, les remises et le paiement ; le détail ajoute les articles et la livraison |
 | `GET /orders/counts` | A | nombre de commandes par statut |
 | `POST /orders/{id}/cancel` | C, A | annuler |
 | `PUT /orders/{id}/status` `{status}` | A | étape suivante |

@@ -17,6 +17,16 @@ async fn an_order_takes_the_stock_and_a_cancellation_gives_it_back() {
         assert_eq!(status, StatusCode::CREATED, "{order}");
         assert_eq!(order["subtotal"], "30.000");
         assert_eq!(order["total"], "37.000");
+        assert_eq!(order["client_email"], "client@test.tn");
+        // A zero read from the database loses its decimals.
+        assert_eq!(order["discount_total"], "0");
+        assert_eq!(order["promo_discount"], "0");
+        assert_eq!(order["coupon_discount"], "0");
+        assert!(order["paid_at"].is_null() && order["delivery"].is_null());
+        let line = &order["items"][0];
+        assert!(line["sku"].is_string() && line["image"].is_null());
+        assert_eq!(line["line_total"], "30.000");
+        assert!(line["promo_percent"].is_null());
         assert_eq!(app.stock(product).await, 2);
         // The cart has been emptied.
         assert_eq!(app.order(&client, None).await.0, StatusCode::CONFLICT);

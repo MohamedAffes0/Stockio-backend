@@ -71,6 +71,7 @@ pub struct Order {
     pub client_id: i64,
     /// Full name of the client's account.
     pub client_name: String,
+    pub client_email: String,
     /// Units ordered, all lines together.
     pub item_count: i64,
     /// `pending`, `confirmed`, `shipped`, `delivered`, `cancelled` or `returned`.
@@ -85,6 +86,12 @@ pub struct Order {
     /// Promotions and coupon together.
     #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub discount_total: Decimal,
+    /// Part of `discount_total` coming from the promotions of the lines.
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub promo_discount: Decimal,
+    /// Part of `discount_total` coming from the coupon.
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub coupon_discount: Decimal,
     #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub shipping_fee: Decimal,
     #[cfg_attr(feature = "openapi", schema(value_type = String))]
@@ -93,6 +100,7 @@ pub struct Order {
     pub payment_method: Option<String>,
     /// `pending`, `paid`, `failed` or `refunded`.
     pub payment_status: Option<String>,
+    pub paid_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Serialize, FromRow)]
@@ -100,6 +108,9 @@ pub struct Order {
 pub struct OrderItem {
     pub product_id: i64,
     pub name: String,
+    pub sku: String,
+    /// URL of the main image of the product.
+    pub image: Option<String>,
     pub quantity: i32,
     /// Price when the order was placed, before the promotion.
     #[cfg_attr(feature = "openapi", schema(value_type = String))]
@@ -107,4 +118,10 @@ pub struct OrderItem {
     /// Promotion on the whole line (the coupon is not split between lines).
     #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub discount_amount: Decimal,
+    /// What the line costs, promotion deducted.
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub line_total: Decimal,
+    /// Percentage of the promotion, `null` without one.
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>))]
+    pub promo_percent: Option<Decimal>,
 }

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 
 use super::models::{Order, OrderItem, OrderStatus, PaymentMethod};
+use crate::deliveries::models::Delivery;
 
 #[derive(Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -75,4 +76,6 @@ pub struct OrderDetails {
     #[serde(flatten)]
     pub order: Order,
     pub items: Vec<OrderItem>,
+    /// `null` before a carrier is assigned.
+    pub delivery: Option<Delivery>,
 }

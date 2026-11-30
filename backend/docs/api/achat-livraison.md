@@ -35,7 +35,7 @@ Réponse `200` :
       "product_id": 756,
       "sku": "ART-001",
       "name": "Couffin en palmier",
-      "image": null,
+      "image": "/uploads/products/5e883ea2-f6a9-4681-9bc5-26b273c38c6d.webp",
       "unit_price": "48.000",
       "quantity": 2,
       "subtotal": "96.000",
@@ -67,7 +67,7 @@ Réponse `200` :
       "product_id": 756,
       "sku": "ART-001",
       "name": "Couffin en palmier",
-      "image": null,
+      "image": "/uploads/products/5e883ea2-f6a9-4681-9bc5-26b273c38c6d.webp",
       "unit_price": "48.000",
       "quantity": 2,
       "subtotal": "96.000",
@@ -248,6 +248,9 @@ Réponse `201` :
 {
   "id": 90698,
   "client_id": 783,
+  "client_name": "Souad Bouazizi",
+  "client_email": "souad.bouazizi.783@stockio.test",
+  "item_count": 2,
   "status": "pending",
   "ordered_at": "2026-11-29T09:50:45.578534Z",
   "governorate": "Tunis",
@@ -255,20 +258,28 @@ Réponse `201` :
   "delivery_phone": "20123456",
   "subtotal": "96.000",
   "discount_total": "28.416",
+  "promo_discount": "19.200",
+  "coupon_discount": "9.216",
   "shipping_fee": "7.000",
   "total": "74.584",
   "coupon_code": "HIVER10",
   "payment_method": "cash_on_delivery",
   "payment_status": "pending",
+  "paid_at": null,
   "items": [
     {
       "product_id": 756,
       "name": "Couffin en palmier",
+      "sku": "TEST-IMG",
+      "image": "/uploads/products/5e883ea2-f6a9-4681-9bc5-26b273c38c6d.webp",
       "quantity": 2,
       "unit_price": "48.000",
-      "discount_amount": "19.200"
+      "discount_amount": "19.200",
+      "line_total": "76.800",
+      "promo_percent": "20.00"
     }
-  ]
+  ],
+  "delivery": null
 }
 ```
 
@@ -287,6 +298,9 @@ Réponse `200` :
     {
       "id": 90698,
       "client_id": 783,
+      "client_name": "Souad Bouazizi",
+      "client_email": "souad.bouazizi.783@stockio.test",
+      "item_count": 2,
       "status": "pending",
       "ordered_at": "2026-11-29T09:50:45.578534Z",
       "governorate": "Tunis",
@@ -294,11 +308,14 @@ Réponse `200` :
       "delivery_phone": "20123456",
       "subtotal": "96.000",
       "discount_total": "28.416",
+      "promo_discount": "19.200",
+      "coupon_discount": "9.216",
       "shipping_fee": "7.000",
       "total": "74.584",
       "coupon_code": "HIVER10",
       "payment_method": "cash_on_delivery",
-      "payment_status": "pending"
+      "payment_status": "pending",
+      "paid_at": null
     },
     "…"
   ],
@@ -319,6 +336,9 @@ Réponse `200` :
 {
   "id": 90698,
   "client_id": 783,
+  "client_name": "Souad Bouazizi",
+  "client_email": "souad.bouazizi.783@stockio.test",
+  "item_count": 2,
   "status": "pending",
   "ordered_at": "2026-11-29T09:50:45.578534Z",
   "governorate": "Tunis",
@@ -326,22 +346,32 @@ Réponse `200` :
   "delivery_phone": "20123456",
   "subtotal": "96.000",
   "discount_total": "28.416",
+  "promo_discount": "19.200",
+  "coupon_discount": "9.216",
   "shipping_fee": "7.000",
   "total": "74.584",
   "coupon_code": "HIVER10",
   "payment_method": "cash_on_delivery",
   "payment_status": "pending",
+  "paid_at": null,
   "items": [
     {
       "product_id": 756,
       "name": "Couffin en palmier",
+      "sku": "TEST-IMG",
+      "image": "/uploads/products/5e883ea2-f6a9-4681-9bc5-26b273c38c6d.webp",
       "quantity": 2,
       "unit_price": "48.000",
-      "discount_amount": "19.200"
+      "discount_amount": "19.200",
+      "line_total": "76.800",
+      "promo_percent": "20.00"
     }
-  ]
+  ],
+  "delivery": null
 }
 ```
+
+`delivery` reste `null` tant qu'aucun livreur n'est affecté ; ensuite, il a la forme d'une réponse de `GET /deliveries/{id}`.
 
 ## `PUT /orders/{id}/status`
 

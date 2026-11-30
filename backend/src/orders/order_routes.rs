@@ -12,7 +12,12 @@ use super::{
     models::OrderStatus,
     repository,
 };
-use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
+use crate::{
+    auth::extractor::AuthenticatedUser,
+    deliveries::repository::{self as deliveries, Filter, Scope},
+    errors::database_error,
+    users::models::Role,
+};
 
 const DEFAULT_PAGE_SIZE: i64 = 20;
 const MAX_PAGE_SIZE: i64 = 100;
@@ -37,7 +42,23 @@ pub async fn load_order(
         .map_err(database_error)?
         .ok_or(StatusCode::NOT_FOUND)?;
     let items = repository::items(pool, id).await.map_err(database_error)?;
-    Ok(OrderDetails { order, items })
+    let scope = Scope {
+        client_id: owner,
+        ..Scope::default()
+    };
+    let filter = Filter {
+        order_id: Some(id),
+        ..Filter::default()
+    };
+    let delivery = deliveries::list(pool, scope, &filter, 1, 0)
+        .await
+        .map_err(database_error)?
+        .pop();
+    Ok(OrderDetails {
+        order,
+        items,
+        delivery,
+    })
 }
 
 /// `GET /orders`: most recent first.
@@ -79,7 +100,7 @@ pub async fn list_orders(
     Ok(Json(OrderList { items, total }))
 }
 
-/// `GET /orders/{id}`: one order with its items.
+/// `GET /orders/{id}`: one order with its items and its delivery.
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
