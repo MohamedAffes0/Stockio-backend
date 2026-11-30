@@ -1,6 +1,7 @@
 //! Products and their images.
 
 pub mod admin_routes;
+pub mod count_routes;
 pub mod dtos;
 pub mod image_routes;
 pub mod models;

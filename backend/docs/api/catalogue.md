@@ -98,7 +98,8 @@ curl -X POST "$API/products" \
   "stock_quantity": 30,
   "reorder_point": 5,
   "supplier_lead_days": 10,
-  "is_active": true
+  "is_active": true,
+  "cover_days": null
 }'
 ```
 
@@ -124,11 +125,16 @@ Réponse `201` :
   "stock_quantity": 30,
   "reorder_point": 5,
   "supplier_lead_days": 10,
-  "is_active": true
+  "is_active": true,
+  "cover_days": null
 }
 ```
 
 ## `GET /products`
+
+Paramètres : `q` (nom, référence, marque), `category_id`, `limit`, `offset`, et `state` (administrateur seulement : `401` sans jeton, `403` sinon) : `out_of_stock`, `low_stock` (en stock, au seuil de réapprovisionnement ou dessous), `on_promotion`, `inactive`. Les trois premiers ne portent que sur les produits actifs, comme `GET /stats/overview`.
+
+Un administrateur reçoit en plus `cost_price`, `stock_quantity`, `reorder_point`, `supplier_lead_days`, `is_active` et `cover_days` : les jours que dure le stock au rythme de la demande prévue sur les 28 prochains jours (même calcul que `GET /forecasts`), `null` sans demande prévue. `cover_days` n'est lu que par les deux routes `GET` ; `POST` et `PUT` le renvoient à `null`.
 
 ```bash
 curl "$API/products?q=couffin&limit=5"
@@ -160,6 +166,26 @@ Réponse `200` :
 }
 ```
 
+## `GET /products/counts`
+
+Administrateur. Nombre de produits par état, quels que soient les filtres ; `all` compte aussi les inactifs.
+
+```bash
+curl "$API/products/counts" -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse `200` :
+
+```json
+{
+  "all": 755,
+  "out_of_stock": 6,
+  "low_stock": 18,
+  "on_promotion": 41,
+  "inactive": 12
+}
+```
+
 ## `PUT /products/{id}`
 
 `stock_quantity` est refusé ici (`422`).
@@ -179,7 +205,8 @@ curl -X PUT "$API/products/756" \
   "is_perishable": false,
   "reorder_point": 5,
   "supplier_lead_days": 10,
-  "is_active": true
+  "is_active": true,
+  "cover_days": null
 }'
 ```
 
@@ -205,7 +232,8 @@ Réponse `200` :
   "stock_quantity": 30,
   "reorder_point": 5,
   "supplier_lead_days": 10,
-  "is_active": true
+  "is_active": true,
+  "cover_days": null
 }
 ```
 
@@ -240,7 +268,8 @@ Réponse `200` :
   "stock_quantity": 50,
   "reorder_point": 5,
   "supplier_lead_days": 10,
-  "is_active": true
+  "is_active": true,
+  "cover_days": null
 }
 ```
 

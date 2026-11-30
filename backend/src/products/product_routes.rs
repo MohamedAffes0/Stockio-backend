@@ -11,13 +11,29 @@ use super::{
     dtos::{ListProductsQuery, Product, ProductList},
     product_repository::{self, Filter},
 };
-use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
+use crate::{
+    auth::extractor::AuthenticatedUser, errors::database_error, forecasts, users::models::Role,
+};
 
 const DEFAULT_PAGE_SIZE: i64 = 20;
 const MAX_PAGE_SIZE: i64 = 100;
 
 fn is_admin(user: Option<AuthenticatedUser>) -> bool {
     user.is_some_and(|user| user.role == Role::Admin)
+}
+
+/// Fills `cover_days` of the products an admin reads.
+async fn add_cover(pool: &PgPool, products: &mut [Product]) -> Result<(), StatusCode> {
+    let ids: Vec<i64> = products.iter().map(|product| product.id).collect();
+    let cover = forecasts::repository::cover_days(pool, &ids)
+        .await
+        .map_err(database_error)?;
+    for product in products {
+        if let Some(management) = &mut product.management {
+            management.cover_days = cover.get(&product.id).copied();
+        }
+    }
+    Ok(())
 }
 
 /// Turns the searched text into an `ILIKE` pattern, wildcards taken literally.
@@ -44,7 +60,8 @@ fn search_pattern(q: Option<&str>) -> Option<String> {
         security((), ("bearer_auth" = [])),
         responses(
             (status = 200, description = "Products ordered by id", body = ProductList),
-            (status = 401, description = "Invalid access token"),
+            (status = 401, description = "Invalid access token, or `state` without one"),
+            (status = 403, description = "`state` asked by another role than admin"),
             (status = 500, description = "Internal error")
         )
     )
@@ -54,11 +71,18 @@ pub async fn list_products(
     user: Option<AuthenticatedUser>,
     Query(query): Query<ListProductsQuery>,
 ) -> Result<Json<ProductList>, StatusCode> {
+    // The states say how much stock there is: only admins filter on them.
+    if query.state.is_some() {
+        user.as_ref()
+            .ok_or(StatusCode::UNAUTHORIZED)?
+            .require(Role::Admin)?;
+    }
     let is_admin = is_admin(user);
     let filter = Filter {
         pattern: search_pattern(query.q.as_deref()),
         category_id: query.category_id,
         include_inactive: is_admin,
+        state: query.state,
     };
     let limit = query
         .limit
@@ -73,10 +97,13 @@ pub async fn list_products(
         .await
         .map_err(database_error)?;
 
-    let items = rows
+    let mut items: Vec<Product> = rows
         .into_iter()
         .map(|row| Product::new(row, is_admin))
         .collect();
+    if is_admin {
+        add_cover(&pool, &mut items).await?;
+    }
     Ok(Json(ProductList { items, total }))
 }
 
@@ -103,12 +130,16 @@ pub async fn get_product(
     Path(id): Path<i64>,
 ) -> Result<Json<Product>, StatusCode> {
     let is_admin = is_admin(user);
-    product_repository::find(&pool, id)
+    let row = product_repository::find(&pool, id)
         .await
         .map_err(database_error)?
         .filter(|row| is_admin || row.is_active)
-        .map(|row| Json(Product::new(row, is_admin)))
-        .ok_or(StatusCode::NOT_FOUND)
+        .ok_or(StatusCode::NOT_FOUND)?;
+    let mut product = Product::new(row, is_admin);
+    if is_admin {
+        add_cover(&pool, std::slice::from_mut(&mut product)).await?;
+    }
+    Ok(Json(product))
 }
 
 #[cfg(test)]

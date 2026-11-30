@@ -62,3 +62,71 @@ async fn an_inactive_product_is_only_visible_to_admins() {
     })
     .await;
 }
+
+#[tokio::test]
+async fn admins_filter_and_count_the_products_by_state() {
+    run(|app| async move {
+        let admin = app.admin().await;
+        let client = app.client("client@test.tn").await;
+        let empty = app.product(&admin, 0).await;
+        let plenty = app.product(&admin, 100).await;
+        // `product_body` sets no promotion; the reorder point comes from it.
+        sqlx::query("UPDATE products SET reorder_point = 100 WHERE id = $1")
+            .bind(plenty)
+            .execute(&app.pool)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO demand_forecasts (product_id, target_date, predicted_qty, model_version)
+                VALUES ($1, CURRENT_DATE, 20, 'test'), ($1, CURRENT_DATE + 1, 30, 'test')",
+        )
+        .bind(plenty)
+        .execute(&app.pool)
+        .await
+        .unwrap();
+
+        let counts = app
+            .expect(StatusCode::OK, "GET", "/products/counts", &admin, None)
+            .await;
+        assert_eq!(
+            counts,
+            json!({"all": 2, "out_of_stock": 1, "low_stock": 1, "on_promotion": 0, "inactive": 0})
+        );
+        for (state, ids) in [
+            ("out_of_stock", vec![empty]),
+            ("low_stock", vec![plenty]),
+            ("on_promotion", vec![]),
+            ("inactive", vec![]),
+        ] {
+            let path = format!("/products?state={state}");
+            let list = app.expect(StatusCode::OK, "GET", &path, &admin, None).await;
+            let got: Vec<i64> = list["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|item| item["id"].as_i64().unwrap())
+                .collect();
+            assert_eq!(got, ids, "{state}");
+            assert_eq!(list["total"], ids.len());
+        }
+
+        let list = app
+            .expect(StatusCode::OK, "GET", "/products", &admin, None)
+            .await;
+        // 100 units for 25 a day; no forecast for the other one.
+        assert_eq!(list["items"][1]["cover_days"], 4.0);
+        assert!(list["items"][0]["cover_days"].is_null());
+        let public = app
+            .expect(StatusCode::OK, "GET", "/products", &client, None)
+            .await;
+        assert!(public["items"][1].get("cover_days").is_none());
+
+        for path in ["/products?state=low_stock", "/products/counts"] {
+            let (status, _) = app.call("GET", path, None, None).await;
+            assert_eq!(status, StatusCode::UNAUTHORIZED, "visitor GET {path}");
+            app.expect(StatusCode::FORBIDDEN, "GET", path, &client, None)
+                .await;
+        }
+    })
+    .await;
+}

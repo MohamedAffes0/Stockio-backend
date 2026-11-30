@@ -24,7 +24,7 @@ use crate::{
     forecasts::{forecast_routes, job_routes},
     orders::{checkout, order_routes, shipping_routes, status_routes},
     products::{
-        admin_routes,
+        admin_routes, count_routes,
         image_routes::{self, MAX_IMAGES},
         product_routes, stock_routes,
     },
@@ -121,6 +121,7 @@ pub fn router() -> Router<AppState> {
             "/products",
             get(product_routes::list_products).post(admin_routes::create_product),
         )
+        .route("/products/counts", get(count_routes::count_products))
         .route(
             "/products/{id}",
             get(product_routes::get_product)

@@ -2,7 +2,10 @@
 
 use sqlx::{PgExecutor, PgPool};
 
-use super::{dtos::ProductInput, models::ProductRow};
+use super::{
+    dtos::{ProductCounts, ProductInput, ProductState},
+    models::ProductRow,
+};
 
 /// SQL: `$column` of the best running promotion of the product, the one that
 /// lasts longest among equals.
@@ -32,11 +35,41 @@ macro_rules! columns {
     };
 }
 
-/// `$1`: search pattern, `$2`: category, `$3`: include inactive products.
+// The states of `ProductState`, shared with the counts.
+macro_rules! out_of_stock {
+    () => {
+        "(is_active AND stock_quantity = 0)"
+    };
+}
+
+macro_rules! low_stock {
+    () => {
+        "(is_active AND stock_quantity > 0 AND stock_quantity <= reorder_point)"
+    };
+}
+
+macro_rules! on_promotion {
+    () => {
+        "(is_active AND EXISTS (SELECT 1 FROM promotions r WHERE r.product_id = products.id \
+            AND now() BETWEEN r.starts_at AND r.ends_at))"
+    };
+}
+
+/// `$1`: search pattern, `$2`: category, `$3`: include inactive products,
+/// `$4`: state.
 macro_rules! filter {
     () => {
-        "($1::text IS NULL OR name ILIKE $1 OR sku ILIKE $1 OR brand ILIKE $1) \
-            AND ($2::int IS NULL OR category_id = $2) AND ($3 OR is_active)"
+        concat!(
+            "($1::text IS NULL OR name ILIKE $1 OR sku ILIKE $1 OR brand ILIKE $1) \
+                AND ($2::int IS NULL OR category_id = $2) AND ($3 OR is_active) \
+                AND ($4::text IS NULL OR CASE $4 WHEN 'out_of_stock' THEN ",
+            out_of_stock!(),
+            " WHEN 'low_stock' THEN ",
+            low_stock!(),
+            " WHEN 'on_promotion' THEN ",
+            on_promotion!(),
+            " WHEN 'inactive' THEN NOT is_active END)"
+        )
     };
 }
 
@@ -45,6 +78,7 @@ pub struct Filter {
     pub pattern: Option<String>,
     pub category_id: Option<i32>,
     pub include_inactive: bool,
+    pub state: Option<ProductState>,
 }
 
 /// One page of products ordered by id.
@@ -59,11 +93,12 @@ pub async fn list(
         columns!(),
         " FROM products WHERE ",
         filter!(),
-        " ORDER BY id LIMIT $4 OFFSET $5"
+        " ORDER BY id LIMIT $5 OFFSET $6"
     ))
     .bind(&filter.pattern)
     .bind(filter.category_id)
     .bind(filter.include_inactive)
+    .bind(filter.state.map(ProductState::as_str))
     .bind(limit)
     .bind(offset)
     .fetch_all(pool)
@@ -75,8 +110,29 @@ pub async fn count(pool: &PgPool, filter: &Filter) -> sqlx::Result<i64> {
         .bind(&filter.pattern)
         .bind(filter.category_id)
         .bind(filter.include_inactive)
+        .bind(filter.state.map(ProductState::as_str))
         .fetch_one(pool)
         .await
+}
+
+/// Number of products in each state of `ProductState`.
+pub async fn count_states(pool: &PgPool) -> sqlx::Result<ProductCounts> {
+    sqlx::query_as(concat!(
+        "SELECT COUNT(*) AS \"all\",
+            COUNT(*) FILTER (WHERE ",
+        out_of_stock!(),
+        ") AS out_of_stock,
+            COUNT(*) FILTER (WHERE ",
+        low_stock!(),
+        ") AS low_stock,
+            COUNT(*) FILTER (WHERE ",
+        on_promotion!(),
+        ") AS on_promotion,
+            COUNT(*) FILTER (WHERE NOT is_active) AS inactive
+            FROM products"
+    ))
+    .fetch_one(pool)
+    .await
 }
 
 pub async fn find(pool: &PgPool, id: i64) -> sqlx::Result<Option<ProductRow>> {

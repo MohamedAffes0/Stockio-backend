@@ -1,9 +1,14 @@
 //! SQL queries on the demand forecasts.
 
+use std::collections::HashMap;
+
 use chrono::NaiveDate;
 use sqlx::PgPool;
 
 use super::dtos::{DailyForecast, ProductDemand, Sort};
+
+/// Days of a window when the request does not say.
+pub const DEFAULT_DAYS: i32 = 28;
 
 /// SQL: `$1` first day, `$2` number of days, `$3` category. Active products only.
 macro_rules! in_window {
@@ -79,6 +84,26 @@ pub async fn count(pool: &PgPool, window: &Window, category_id: Option<i32>) -> 
         .bind(category_id)
         .fetch_one(pool)
         .await
+}
+
+/// Days the stock of each product among `ids` lasts over the next
+/// `DEFAULT_DAYS`, as `list` computes it. Products without any expected demand
+/// are absent.
+pub async fn cover_days(pool: &PgPool, ids: &[i64]) -> sqlx::Result<HashMap<i64, f64>> {
+    let rows: Vec<(i64, f64)> = sqlx::query_as(
+        "SELECT p.id,
+                ROUND((p.stock_quantity / AVG(f.predicted_qty))::numeric, 1)::float8
+            FROM demand_forecasts f JOIN products p ON p.id = f.product_id
+            WHERE p.id = ANY($1)
+                AND f.target_date >= CURRENT_DATE AND f.target_date < CURRENT_DATE + $2::int
+            GROUP BY p.id
+            HAVING AVG(f.predicted_qty) > 0",
+    )
+    .bind(ids)
+    .bind(DEFAULT_DAYS)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().collect())
 }
 
 pub async fn product_exists(pool: &PgPool, id: i64) -> sqlx::Result<bool> {

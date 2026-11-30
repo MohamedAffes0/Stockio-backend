@@ -62,7 +62,8 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 |---|---|---|
 | `GET /categories`, `/categories/{id}` | P | catégories (`name`, `icon` facultative) |
 | `POST`, `PUT`, `DELETE /categories[/{id}]` | A | gestion ; `multipart` : `name` et fichier SVG `icon` |
-| `GET /products` (`q`, `category_id`), `/products/{id}` | P | produits, avec la promotion en cours |
+| `GET /products` (`q`, `category_id`, `state`), `/products/{id}` | P | produits, avec la promotion en cours ; `state` : A |
+| `GET /products/counts` | A | nombre de produits par état |
 | `POST`, `PUT`, `DELETE /products[/{id}]` | A | gestion |
 | `POST /products/{id}/stock` `{change}` | A | ajouter ou retirer du stock |
 | `GET /products/{id}/images` | P | adresses des images |

@@ -18,6 +18,44 @@ pub struct ListProductsQuery {
     pub limit: Option<i64>,
     /// Number of products to skip.
     pub offset: Option<i64>,
+    /// Only the products in this state (admin).
+    pub state: Option<ProductState>,
+}
+
+/// What an admin follows in the catalogue. All but `inactive` are about active
+/// products, counted as in `GET /stats/overview`.
+#[derive(Clone, Copy, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum ProductState {
+    OutOfStock,
+    /// In stock, at or below the reorder point.
+    LowStock,
+    OnPromotion,
+    Inactive,
+}
+
+impl ProductState {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::OutOfStock => "out_of_stock",
+            Self::LowStock => "low_stock",
+            Self::OnPromotion => "on_promotion",
+            Self::Inactive => "inactive",
+        }
+    }
+}
+
+/// Number of products in each state, whatever the search.
+#[derive(Serialize, sqlx::FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ProductCounts {
+    /// Inactive products included.
+    pub all: i64,
+    pub out_of_stock: i64,
+    pub low_stock: i64,
+    pub on_promotion: i64,
+    pub inactive: i64,
 }
 
 /// Product used to create and to replace one. Images and later stock changes
@@ -67,6 +105,9 @@ pub struct Management {
     pub reorder_point: i32,
     pub supplier_lead_days: i16,
     pub is_active: bool,
+    /// Days the stock lasts at the demand forecast for the next 28 days. Only
+    /// read by the two `GET` routes; `null` without any expected demand.
+    pub cover_days: Option<f64>,
 }
 
 #[derive(Serialize)]
@@ -104,6 +145,7 @@ impl Product {
             reorder_point: row.reorder_point,
             supplier_lead_days: row.supplier_lead_days,
             is_active: row.is_active,
+            cover_days: None,
         });
         Self {
             id: row.id,

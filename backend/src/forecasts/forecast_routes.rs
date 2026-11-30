@@ -10,11 +10,10 @@ use sqlx::PgPool;
 
 use super::{
     dtos::{ForecastList, ListForecastsQuery, ProductForecast, WindowQuery},
-    repository::{self, Window},
+    repository::{self, DEFAULT_DAYS, Window},
 };
 use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
 
-const DEFAULT_DAYS: i32 = 28;
 /// The ML service forecasts 90 days at most.
 const MAX_DAYS: i32 = 90;
 const DEFAULT_PAGE_SIZE: i64 = 20;
