@@ -69,6 +69,10 @@ impl PaymentMethod {
 pub struct Order {
     pub id: i64,
     pub client_id: i64,
+    /// Full name of the client's account.
+    pub client_name: String,
+    /// Units ordered, all lines together.
+    pub item_count: i64,
     /// `pending`, `confirmed`, `shipped`, `delivered`, `cancelled` or `returned`.
     pub status: String,
     pub ordered_at: DateTime<Utc>,

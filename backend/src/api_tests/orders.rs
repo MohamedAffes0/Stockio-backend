@@ -93,3 +93,39 @@ async fn anyone_reads_the_shipping_terms() {
     })
     .await;
 }
+
+#[tokio::test]
+async fn an_admin_counts_the_orders() {
+    run(|app| async move {
+        let admin = app.admin().await;
+        let client = app.client("client@test.tn").await;
+        let product = app.product(&admin, 10).await;
+        app.add_to_cart(&client, product, 3).await;
+        let order = app.order(&client, None).await.1;
+        assert_eq!(order["client_name"], "Client");
+        assert_eq!(order["item_count"], 3);
+        app.add_to_cart(&client, product, 1).await;
+        let cancelled = app.order(&client, None).await.1;
+        let path = format!("/orders/{}/cancel", cancelled["id"]);
+        app.expect(StatusCode::OK, "POST", &path, &client, None)
+            .await;
+
+        let counts = app
+            .expect(StatusCode::OK, "GET", "/orders/counts", &admin, None)
+            .await;
+        assert_eq!(counts["all"], 2);
+        assert_eq!(counts["pending"], 1);
+        assert_eq!(counts["cancelled"], 1);
+        assert_eq!(counts["delivered"], 0);
+
+        for path in ["/orders/counts"] {
+            app.expect(StatusCode::FORBIDDEN, "GET", path, &client, None)
+                .await;
+            assert_eq!(
+                app.call("GET", path, None, None).await.0,
+                StatusCode::UNAUTHORIZED
+            );
+        }
+    })
+    .await;
+}

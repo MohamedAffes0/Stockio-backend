@@ -22,7 +22,9 @@ use crate::{
     },
     deliveries::{assignment_routes, delivery_routes, progress_routes},
     forecasts::{forecast_routes, job_routes},
-    orders::{checkout, order_routes, shipping_routes, status_routes},
+    orders::{
+        checkout, count_routes as order_counts, order_routes, shipping_routes, status_routes,
+    },
     products::{
         admin_routes, count_routes,
         image_routes::{self, MAX_IMAGES},
@@ -80,6 +82,7 @@ pub fn router() -> Router<AppState> {
             "/orders",
             get(order_routes::list_orders).post(checkout::create_order),
         )
+        .route("/orders/counts", get(order_counts::count_orders))
         .route("/orders/{id}", get(order_routes::get_order))
         .route("/orders/{id}/cancel", post(status_routes::cancel_order))
         .route("/orders/{id}/status", put(status_routes::update_status))

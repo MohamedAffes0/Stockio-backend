@@ -4,14 +4,18 @@ use sqlx::PgPool;
 
 use super::models::{Order, OrderItem};
 
-/// An order with its coupon and its payment.
+/// An order with its client, its units, its coupon and its payment.
 macro_rules! select_order {
     () => {
-        "SELECT o.id, o.client_id, o.status, o.ordered_at, o.governorate::text AS governorate,
+        "SELECT o.id, o.client_id, u.full_name AS client_name,
+                (SELECT COALESCE(SUM(i.quantity), 0) FROM order_items i
+                    WHERE i.order_id = o.id) AS item_count,
+                o.status, o.ordered_at, o.governorate::text AS governorate,
                 o.delivery_address, o.delivery_phone,
                 o.subtotal, o.discount_total, o.shipping_fee, o.total, c.code AS coupon_code,
                 t.method AS payment_method, t.status AS payment_status
             FROM orders o
+            JOIN users u ON u.id = o.client_id
             LEFT JOIN coupons c ON c.id = o.coupon_id
             LEFT JOIN LATERAL (SELECT method, status FROM transactions
                 WHERE order_id = o.id ORDER BY id DESC LIMIT 1) t ON TRUE "

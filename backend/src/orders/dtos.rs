@@ -2,6 +2,7 @@
 
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
 
 use super::models::{Order, OrderItem, OrderStatus, PaymentMethod};
 
@@ -34,6 +35,19 @@ pub struct ListOrdersQuery {
     pub limit: Option<i64>,
     /// Number of orders to skip.
     pub offset: Option<i64>,
+}
+
+/// Number of orders in each status.
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OrderCounts {
+    pub all: i64,
+    pub pending: i64,
+    pub confirmed: i64,
+    pub shipped: i64,
+    pub delivered: i64,
+    pub cancelled: i64,
+    pub returned: i64,
 }
 
 /// What the shop charges for shipping.

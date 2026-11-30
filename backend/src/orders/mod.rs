@@ -1,7 +1,9 @@
 //! Orders: checkout of the cart, follow-up and status changes.
 
+pub mod admin_repository;
 pub mod checkout;
 pub mod checkout_repository;
+pub mod count_routes;
 pub mod coupons;
 pub mod delivery;
 pub mod dtos;

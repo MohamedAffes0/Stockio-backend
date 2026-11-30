@@ -16,7 +16,9 @@ use crate::{
     },
     deliveries::{assignment_routes, delivery_routes, progress_routes},
     forecasts::{forecast_routes, job_routes},
-    orders::{checkout, order_routes, shipping_routes, status_routes},
+    orders::{
+        checkout, count_routes as order_counts, order_routes, shipping_routes, status_routes,
+    },
     products::{admin_routes, count_routes, image_routes, product_routes, stock_routes},
     promotions::{admin_routes as promotion_admin_routes, promotion_routes},
     recommendations::recommendation_routes,
@@ -47,6 +49,7 @@ use crate::{
         shipping_routes::get_shipping,
         checkout::create_order,
         order_routes::list_orders,
+        order_counts::count_orders,
         order_routes::get_order,
         status_routes::cancel_order,
         status_routes::update_status,
