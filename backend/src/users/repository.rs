@@ -20,30 +20,40 @@ pub async fn find_credentials(pool: &PgPool, email: &str) -> sqlx::Result<Option
         .await
 }
 
-/// One page of users ordered by id, optionally restricted to a role.
+/// One page of users ordered by id, optionally filtered by role and search.
 pub async fn list(
     pool: &PgPool,
     role: Option<Role>,
+    q: Option<&str>,
     limit: i64,
     offset: i64,
 ) -> sqlx::Result<Vec<UserProfile>> {
     sqlx::query_as(
         "SELECT id, email, full_name, phone, role FROM users
-            WHERE $1::text IS NULL OR role = $1
-            ORDER BY id LIMIT $2 OFFSET $3",
+            WHERE ($1::text IS NULL OR role = $1)
+                AND ($2::text IS NULL OR full_name ILIKE '%' || $2 || '%'
+                    OR email ILIKE '%' || $2 || '%')
+            ORDER BY id LIMIT $3 OFFSET $4",
     )
     .bind(role.map(Role::as_str))
+    .bind(q)
     .bind(limit)
     .bind(offset)
     .fetch_all(pool)
     .await
 }
 
-pub async fn count(pool: &PgPool, role: Option<Role>) -> sqlx::Result<i64> {
-    sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE $1::text IS NULL OR role = $1")
-        .bind(role.map(Role::as_str))
-        .fetch_one(pool)
-        .await
+pub async fn count(pool: &PgPool, role: Option<Role>, q: Option<&str>) -> sqlx::Result<i64> {
+    sqlx::query_scalar(
+        "SELECT COUNT(*) FROM users
+            WHERE ($1::text IS NULL OR role = $1)
+                AND ($2::text IS NULL OR full_name ILIKE '%' || $2 || '%'
+                    OR email ILIKE '%' || $2 || '%')",
+    )
+    .bind(role.map(Role::as_str))
+    .bind(q)
+    .fetch_one(pool)
+    .await
 }
 
 /// Inserts an account, with its empty `clients` row for a client.

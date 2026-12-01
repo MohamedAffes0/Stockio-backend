@@ -51,10 +51,11 @@ pub async fn list_users(
         .clamp(1, MAX_PAGE_SIZE);
     let offset = query.offset.unwrap_or(0).max(0);
 
-    let items = repository::list(&pool, query.role, limit, offset)
+    let q = query.q.as_deref().filter(|q| !q.trim().is_empty());
+    let items = repository::list(&pool, query.role, q, limit, offset)
         .await
         .map_err(database_error)?;
-    let total = repository::count(&pool, query.role)
+    let total = repository::count(&pool, query.role, q)
         .await
         .map_err(database_error)?;
 

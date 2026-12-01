@@ -8,6 +8,8 @@ use super::models::{Role, UserProfile, VehicleType};
 #[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
 #[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct ListUsersQuery {
+    /// Filter by name or email (case-insensitive substring).
+    pub q: Option<String>,
     /// Only return the users who have this role.
     pub role: Option<Role>,
     /// Page size: 20 by default, 100 at most.
