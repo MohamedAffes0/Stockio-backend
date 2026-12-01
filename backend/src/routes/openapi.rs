@@ -109,6 +109,7 @@ use crate::{
         write_routes::put_review,
         write_routes::delete_review,
         user_routes::list_users,
+        user_routes::count_users,
         user_routes::create_user,
         user_routes::get_user,
         account_routes::update_user,

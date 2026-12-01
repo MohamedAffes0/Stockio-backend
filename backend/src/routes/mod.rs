@@ -204,6 +204,7 @@ pub fn router() -> Router<AppState> {
             "/users",
             get(user_routes::list_users).post(user_routes::create_user),
         )
+        .route("/users/counts", get(user_routes::count_users))
         .route(
             "/users/{id}",
             get(user_routes::get_user)

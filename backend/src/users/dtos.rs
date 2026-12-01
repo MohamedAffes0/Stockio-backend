@@ -2,7 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::models::{Role, UserProfile, VehicleType};
+use sqlx::FromRow;
+
+use super::models::{AdminUserRow, Role, VehicleType};
 
 #[derive(Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
@@ -21,9 +23,19 @@ pub struct ListUsersQuery {
 #[derive(Serialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct UserList {
-    pub items: Vec<UserProfile>,
+    pub items: Vec<AdminUserRow>,
     /// Number of users matching the filter, all pages included.
     pub total: i64,
+}
+
+/// Per-role counts of all accounts (no filter applied).
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct UserCounts {
+    pub all: i64,
+    pub clients: i64,
+    pub carriers: i64,
+    pub admins: i64,
 }
 
 #[derive(Deserialize)]

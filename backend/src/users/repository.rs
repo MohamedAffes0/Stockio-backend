@@ -2,7 +2,10 @@
 
 use sqlx::{PgConnection, PgPool};
 
-use super::models::{Role, UserProfile, VehicleType};
+use super::{
+    dtos::UserCounts,
+    models::{AdminUserRow, Role, UserProfile, VehicleType},
+};
 use crate::auth::models::Credentials;
 
 pub async fn find_profile(pool: &PgPool, id: i64) -> sqlx::Result<Option<UserProfile>> {
@@ -21,19 +24,24 @@ pub async fn find_credentials(pool: &PgPool, email: &str) -> sqlx::Result<Option
 }
 
 /// One page of users ordered by id, optionally filtered by role and search.
+/// Includes carrier details (company, vehicle, zone) for carrier accounts.
 pub async fn list(
     pool: &PgPool,
     role: Option<Role>,
     q: Option<&str>,
     limit: i64,
     offset: i64,
-) -> sqlx::Result<Vec<UserProfile>> {
+) -> sqlx::Result<Vec<AdminUserRow>> {
     sqlx::query_as(
-        "SELECT id, email, full_name, phone, role FROM users
-            WHERE ($1::text IS NULL OR role = $1)
-                AND ($2::text IS NULL OR full_name ILIKE '%' || $2 || '%'
-                    OR email ILIKE '%' || $2 || '%')
-            ORDER BY id LIMIT $3 OFFSET $4",
+        "SELECT u.id, u.email, u.full_name, u.phone, u.role,
+                c.company_name, c.vehicle_type::text AS vehicle_type, c.zone::text AS zone
+            FROM users u
+            LEFT JOIN carriers c ON c.user_id = u.id
+            WHERE ($1::text IS NULL OR u.role = $1)
+                AND ($2::text IS NULL OR u.full_name ILIKE '%' || $2 || '%'
+                    OR u.email ILIKE '%' || $2 || '%'
+                    OR u.phone ILIKE '%' || $2 || '%')
+            ORDER BY u.id LIMIT $3 OFFSET $4",
     )
     .bind(role.map(Role::as_str))
     .bind(q)
@@ -48,10 +56,24 @@ pub async fn count(pool: &PgPool, role: Option<Role>, q: Option<&str>) -> sqlx::
         "SELECT COUNT(*) FROM users
             WHERE ($1::text IS NULL OR role = $1)
                 AND ($2::text IS NULL OR full_name ILIKE '%' || $2 || '%'
-                    OR email ILIKE '%' || $2 || '%')",
+                    OR email ILIKE '%' || $2 || '%'
+                    OR phone ILIKE '%' || $2 || '%')",
     )
     .bind(role.map(Role::as_str))
     .bind(q)
+    .fetch_one(pool)
+    .await
+}
+
+/// Per-role counts of all accounts (not filtered by search).
+pub async fn count_by_role(pool: &PgPool) -> sqlx::Result<UserCounts> {
+    sqlx::query_as(
+        "SELECT COUNT(*) AS all,
+                COUNT(*) FILTER (WHERE role = 'client') AS clients,
+                COUNT(*) FILTER (WHERE role = 'carrier') AS carriers,
+                COUNT(*) FILTER (WHERE role = 'admin') AS admins
+         FROM users",
+    )
     .fetch_one(pool)
     .await
 }

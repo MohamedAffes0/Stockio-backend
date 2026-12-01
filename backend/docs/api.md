@@ -49,7 +49,9 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET /health` | P | serveur et base disponibles |
 | `POST /auth/register`, `/auth/login`, `/auth/refresh` | P | inscription, connexion, renouvellement |
 | `POST /auth/logout` · `GET /auth/me` | U | déconnexion, profil |
-| `GET`, `POST /users` | A | liste, création |
+| `GET /users` (`role`, `q`, `limit`, `offset`) | A | liste avec détails livreurs ; `q` cherche dans le nom, l'e-mail et le téléphone |
+| `GET /users/counts` | A | nombre d'utilisateurs par rôle |
+| `POST /users` | A | création |
 | `GET`, `PUT /users/{id}` · `PUT /users/{id}/password` | A ou soi-même | compte, mot de passe |
 | `DELETE /users/{id}` | A | suppression (pas son propre compte) |
 | `GET`, `PUT /clients/me` | C | profil client (facultatif) |

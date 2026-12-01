@@ -8,7 +8,7 @@ use axum::{
 use sqlx::PgPool;
 
 use super::{
-    dtos::{CreateUserRequest, ListUsersQuery, UserList},
+    dtos::{CreateUserRequest, ListUsersQuery, UserCounts, UserList},
     models::{Role, UserProfile},
     repository,
     validation::{hash_new_password, required, valid_email},
@@ -122,6 +122,33 @@ pub async fn create_user(
 
     tx.commit().await.map_err(database_error)?;
     Ok((StatusCode::CREATED, Json(created)))
+}
+
+/// `GET /users/counts`: per-role counts of all accounts (admin).
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/users/counts",
+        tag = "Users",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Per-role user counts", body = UserCounts),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 500, description = "Internal error")
+        )
+    )
+)]
+pub async fn count_users(
+    State(pool): State<PgPool>,
+    user: AuthenticatedUser,
+) -> Result<Json<UserCounts>, StatusCode> {
+    user.require(Role::Admin)?;
+    let counts = repository::count_by_role(&pool)
+        .await
+        .map_err(database_error)?;
+    Ok(Json(counts))
 }
 
 /// `GET /users/{id}`: profile of one account (admin or owner).

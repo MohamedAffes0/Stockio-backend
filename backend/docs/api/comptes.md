@@ -100,6 +100,8 @@ Réponse `200` :
 
 ## `GET /users`
 
+Filtres facultatifs : `role` (`client`, `carrier`, `admin`) et `q` (partie du nom, de l'e-mail ou du téléphone, sans tenir compte de la casse). Chaque item inclut les détails du livreur (`company_name`, `vehicle_type`, `zone`) quand le rôle est `carrier` ; ces champs sont `null` pour les autres rôles.
+
 ```bash
 curl "$API/users?role=client&limit=1" \
   -H "Authorization: Bearer $ADMIN"
@@ -115,11 +117,54 @@ Réponse `200` :
       "email": "fares.haddad.44@stockio.test",
       "full_name": "Fares Haddad",
       "phone": null,
-      "role": "client"
+      "role": "client",
+      "company_name": null,
+      "vehicle_type": null,
+      "zone": null
     }
   ],
   "total": 8001
 }
+```
+
+Exemple avec un livreur :
+
+```bash
+curl "$API/users?role=carrier&limit=1" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+```json
+{
+  "items": [
+    {
+      "id": 4,
+      "email": "livreur@exemple.tn",
+      "full_name": "Karim Trabelsi",
+      "phone": null,
+      "role": "carrier",
+      "company_name": "Rapido 1",
+      "vehicle_type": "moto",
+      "zone": "Béja"
+    }
+  ],
+  "total": 40
+}
+```
+
+## `GET /users/counts`
+
+Nombre d'utilisateurs par rôle (global, sans filtre de recherche). Utilisé pour les onglets de la liste admin.
+
+```bash
+curl "$API/users/counts" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse `200` :
+
+```json
+{ "all": 8043, "clients": 8000, "carriers": 40, "admins": 3 }
 ```
 
 ## `POST /users`

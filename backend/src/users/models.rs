@@ -48,6 +48,24 @@ pub struct UserProfile {
     pub role: Role,
 }
 
+/// A user as returned by the admin list (includes optional carrier details).
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct AdminUserRow {
+    pub id: i64,
+    pub email: String,
+    pub full_name: String,
+    pub phone: Option<String>,
+    #[sqlx(try_from = "String")]
+    pub role: Role,
+    /// Only set for carriers.
+    pub company_name: Option<String>,
+    /// `moto`, `voiture`, `camionnette` or `camion`; only set for carriers.
+    pub vehicle_type: Option<String>,
+    /// Only set for carriers.
+    pub zone: Option<String>,
+}
+
 /// Values of the `carriers.vehicle_type` column.
 #[derive(Clone, Copy, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
