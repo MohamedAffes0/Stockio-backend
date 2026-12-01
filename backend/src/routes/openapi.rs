@@ -14,7 +14,9 @@ use crate::{
     coupons::{
         admin_routes as coupon_admin_routes, campaign_routes, coupon_routes, targeting_routes,
     },
-    deliveries::{assignment_routes, delivery_routes, progress_routes},
+    deliveries::{
+        assignment_routes, count_routes as delivery_counts, delivery_routes, progress_routes,
+    },
     forecasts::{forecast_routes, job_routes},
     orders::{
         checkout, count_routes as order_counts, order_routes, shipping_routes, status_routes,
@@ -57,6 +59,7 @@ use crate::{
         carrier_routes::get_carrier,
         carrier_routes::update_carrier,
         delivery_routes::list_deliveries,
+        delivery_counts::count_deliveries,
         delivery_routes::get_delivery,
         assignment_routes::assign,
         assignment_routes::replan,

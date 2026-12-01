@@ -312,7 +312,8 @@ Réponse `200` :
     "phone": null,
     "company_name": "Rapido 1",
     "vehicle_type": "moto",
-    "zone": "Béja"
+    "zone": "Béja",
+    "deliveries_in_progress": 4
   },
   "…"
 ]
@@ -335,7 +336,8 @@ Réponse `200` :
   "phone": null,
   "company_name": "Rapido 1",
   "vehicle_type": "moto",
-  "zone": "Béja"
+  "zone": "Béja",
+  "deliveries_in_progress": 4
 }
 ```
 
@@ -362,6 +364,7 @@ Réponse `200` :
   "phone": null,
   "company_name": "Trabelsi Livraison",
   "vehicle_type": "camionnette",
-  "zone": "Tunis"
+  "zone": "Tunis",
+  "deliveries_in_progress": 4
 }
 ```

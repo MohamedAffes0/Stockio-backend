@@ -26,6 +26,14 @@ macro_rules! select_order {
     };
 }
 
+/// SQL: when `$3` is true, only the order `o` waiting for a carrier.
+macro_rules! to_assign {
+    () => {
+        "($3::bool IS NOT TRUE OR (o.status = 'confirmed'
+            AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.order_id = o.id))) "
+    };
+}
+
 /// `owner` restricts to the orders of one client.
 pub async fn find(pool: &PgPool, id: i64, owner: Option<i64>) -> sqlx::Result<Option<Order>> {
     sqlx::query_as(concat!(
@@ -43,29 +51,41 @@ pub async fn list(
     pool: &PgPool,
     owner: Option<i64>,
     status: Option<&str>,
+    to_assign: bool,
     limit: i64,
     offset: i64,
 ) -> sqlx::Result<Vec<Order>> {
     sqlx::query_as(concat!(
         select_order!(),
         "WHERE ($1::bigint IS NULL OR o.client_id = $1) AND ($2::text IS NULL OR o.status = $2)
-            ORDER BY o.ordered_at DESC, o.id DESC LIMIT $3 OFFSET $4"
+            AND ",
+        to_assign!(),
+        "ORDER BY o.ordered_at DESC, o.id DESC LIMIT $4 OFFSET $5"
     ))
     .bind(owner)
     .bind(status)
+    .bind(to_assign)
     .bind(limit)
     .bind(offset)
     .fetch_all(pool)
     .await
 }
 
-pub async fn count(pool: &PgPool, owner: Option<i64>, status: Option<&str>) -> sqlx::Result<i64> {
-    sqlx::query_scalar(
-        "SELECT COUNT(*) FROM orders
-            WHERE ($1::bigint IS NULL OR client_id = $1) AND ($2::text IS NULL OR status = $2)",
-    )
+pub async fn count(
+    pool: &PgPool,
+    owner: Option<i64>,
+    status: Option<&str>,
+    to_assign: bool,
+) -> sqlx::Result<i64> {
+    sqlx::query_scalar(concat!(
+        "SELECT COUNT(*) FROM orders o
+            WHERE ($1::bigint IS NULL OR o.client_id = $1) AND ($2::text IS NULL OR o.status = $2)
+            AND ",
+        to_assign!()
+    ))
     .bind(owner)
     .bind(status)
+    .bind(to_assign)
     .fetch_one(pool)
     .await
 }

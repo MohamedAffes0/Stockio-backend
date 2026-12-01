@@ -17,6 +17,8 @@ pub struct Carrier {
     pub vehicle_type: String,
     /// Governorate where the carrier works.
     pub zone: Option<String>,
+    /// Deliveries assigned or in transit.
+    pub deliveries_in_progress: i64,
 }
 
 #[derive(Deserialize)]

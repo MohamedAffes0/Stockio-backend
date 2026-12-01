@@ -91,10 +91,12 @@ pub async fn list_orders(
         .clamp(1, MAX_PAGE_SIZE);
     let offset = query.offset.unwrap_or(0).max(0);
 
-    let items = repository::list(&pool, owner, status, limit, offset)
+    let to_assign = query.to_assign.unwrap_or(false);
+
+    let items = repository::list(&pool, owner, status, to_assign, limit, offset)
         .await
         .map_err(database_error)?;
-    let total = repository::count(&pool, owner, status)
+    let total = repository::count(&pool, owner, status, to_assign)
         .await
         .map_err(database_error)?;
     Ok(Json(OrderList { items, total }))

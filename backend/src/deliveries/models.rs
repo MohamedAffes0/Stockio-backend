@@ -36,6 +36,26 @@ impl DeliveryStatus {
     }
 }
 
+/// Deliveries of a tab that one status cannot select.
+#[derive(Clone, Copy, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum DeliveryState {
+    /// Assigned or in transit; those at risk first, then the most urgent.
+    InProgress,
+    /// Delivered since the start of the Tunisian day.
+    DeliveredToday,
+}
+
+impl DeliveryState {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::InProgress => "in_progress",
+            Self::DeliveredToday => "delivered_today",
+        }
+    }
+}
+
 /// Values of the `deliveries.delay_reason` column.
 #[derive(Clone, Copy, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -80,6 +100,9 @@ pub struct Delivery {
     pub distance_km: Option<Decimal>,
     pub delay_reason: Option<String>,
     pub client_rating: Option<i16>,
+    /// An alert says this delivery risks being late; alerts are for admins, so
+    /// `false` for clients and carriers.
+    pub delay_alert: bool,
     pub client_name: String,
     pub governorate: String,
     pub delivery_address: Option<String>,

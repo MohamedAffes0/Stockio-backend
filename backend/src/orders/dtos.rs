@@ -32,6 +32,8 @@ pub struct UpdateStatusRequest {
 #[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct ListOrdersQuery {
     pub status: Option<OrderStatus>,
+    /// Only the confirmed orders without a delivery.
+    pub to_assign: Option<bool>,
     /// Page size: 20 by default, 100 at most.
     pub limit: Option<i64>,
     /// Number of orders to skip.

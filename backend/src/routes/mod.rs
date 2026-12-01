@@ -20,7 +20,9 @@ use crate::{
     coupons::{
         admin_routes as coupon_admin_routes, campaign_routes, coupon_routes, targeting_routes,
     },
-    deliveries::{assignment_routes, delivery_routes, progress_routes},
+    deliveries::{
+        assignment_routes, count_routes as delivery_counts, delivery_routes, progress_routes,
+    },
     forecasts::{forecast_routes, job_routes},
     orders::{
         checkout, count_routes as order_counts, order_routes, shipping_routes, status_routes,
@@ -97,6 +99,7 @@ pub fn router() -> Router<AppState> {
             "/deliveries",
             get(delivery_routes::list_deliveries).post(assignment_routes::assign),
         )
+        .route("/deliveries/counts", get(delivery_counts::count_deliveries))
         .route(
             "/deliveries/{id}",
             get(delivery_routes::get_delivery).put(assignment_routes::replan),

@@ -3,8 +3,9 @@
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
 
-use super::models::{DelayReason, Delivery, DeliveryStatus};
+use super::models::{DelayReason, Delivery, DeliveryState, DeliveryStatus};
 
 /// Who delivers, and when it is promised.
 #[derive(Deserialize)]
@@ -46,6 +47,7 @@ pub struct RatingRequest {
 pub struct ListDeliveriesQuery {
     pub status: Option<DeliveryStatus>,
     pub order_id: Option<i64>,
+    pub state: Option<DeliveryState>,
     /// Page size: 20 by default, 100 at most.
     pub limit: Option<i64>,
     /// Number of deliveries to skip.
@@ -58,4 +60,16 @@ pub struct DeliveryList {
     pub items: Vec<Delivery>,
     /// Number of deliveries matching the filters, all pages included.
     pub total: i64,
+}
+
+/// Numbers beside the tabs of the deliveries.
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DeliveryCounts {
+    /// Assigned or in transit.
+    pub in_progress: i64,
+    /// Confirmed orders without a delivery.
+    pub to_assign: i64,
+    pub delivered_today: i64,
+    pub failed: i64,
 }

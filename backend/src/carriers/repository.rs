@@ -8,7 +8,9 @@ use crate::users::models::VehicleType;
 macro_rules! select_carrier {
     () => {
         "SELECT c.user_id, u.full_name, u.email, u.phone, c.company_name, c.vehicle_type,
-                c.zone::text AS zone
+                c.zone::text AS zone,
+                (SELECT COUNT(*) FROM deliveries d WHERE d.carrier_id = c.user_id
+                    AND d.status IN ('assigned', 'in_transit')) AS deliveries_in_progress
             FROM carriers c JOIN users u ON u.id = c.user_id "
     };
 }

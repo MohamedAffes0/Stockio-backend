@@ -10,7 +10,7 @@ use sqlx::PgPool;
 
 use super::{
     dtos::{DeliveryList, ListDeliveriesQuery},
-    models::{Delivery, DeliveryStatus},
+    models::{Delivery, DeliveryState, DeliveryStatus},
     repository::{self, Filter, Scope},
 };
 use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
@@ -72,6 +72,7 @@ pub async fn list_deliveries(
         id: None,
         order_id: query.order_id,
         status: query.status.map(DeliveryStatus::as_str),
+        state: query.state.map(DeliveryState::as_str),
     };
     let limit = query
         .limit

@@ -479,6 +479,7 @@ Réponse `201` :
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
+  "delay_alert": false,
   "client_name": "Amira Ben Salah",
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
@@ -516,6 +517,7 @@ Réponse `200` :
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
+  "delay_alert": false,
   "client_name": "Amira Ben Salah",
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
@@ -549,6 +551,7 @@ Réponse `200` :
       "distance_km": "18.5",
       "delay_reason": null,
       "client_rating": null,
+      "delay_alert": false,
       "client_name": "Amira Ben Salah",
       "governorate": "Tunis",
       "delivery_address": "12 rue de Carthage",
@@ -560,6 +563,26 @@ Réponse `200` :
   "total": 2
 }
 ```
+
+## `GET /deliveries/counts`
+
+```bash
+curl "$API/deliveries/counts" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse `200` :
+
+```json
+{
+  "in_progress": 301,
+  "to_assign": 1,
+  "delivered_today": 0,
+  "failed": 805
+}
+```
+
+`GET /deliveries?state=in_progress` liste les livraisons affectées ou en route, celles à risque puis les plus urgentes d'abord ; `state=delivered_today` celles livrées depuis le début du jour tunisien. `GET /orders?to_assign=true` donne les commandes confirmées sans livreur. `delay_alert` signale une alerte de retard ouverte ; il reste `false` pour un client ou un livreur.
 
 ## `GET /deliveries/{id}`
 
@@ -584,6 +607,7 @@ Réponse `200` :
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
+  "delay_alert": false,
   "client_name": "Amira Ben Salah",
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
@@ -619,6 +643,7 @@ Réponse `200` :
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
+  "delay_alert": false,
   "client_name": "Amira Ben Salah",
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
@@ -652,6 +677,7 @@ Réponse `200` :
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": 5,
+  "delay_alert": false,
   "client_name": "Amira Ben Salah",
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",

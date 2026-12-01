@@ -53,7 +53,7 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET`, `PUT /users/{id}` · `PUT /users/{id}/password` | A ou soi-même | compte, mot de passe |
 | `DELETE /users/{id}` | A | suppression (pas son propre compte) |
 | `GET`, `PUT /clients/me` | C | profil client (facultatif) |
-| `GET /carriers` | A | livreurs |
+| `GET /carriers` | A | livreurs, avec leurs livraisons en cours |
 | `GET`, `PUT /carriers/{id}` | A ou soi-même | fiche livreur |
 
 ### Catalogue
@@ -82,13 +82,14 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET`, `DELETE /cart` | C | voir, vider le panier |
 | `PUT`, `DELETE /cart/items/{product_id}` | C | fixer la quantité, retirer |
 | `POST /orders` | C | commander le panier |
-| `GET /orders`, `/orders/{id}` | C (les siennes), A | commandes (`status`, `limit`, `offset`), avec le client, les remises et le paiement ; le détail ajoute les articles et la livraison |
+| `GET /orders`, `/orders/{id}` | C (les siennes), A | commandes (`status`, `to_assign`, `limit`, `offset`), avec le client, les remises et le paiement ; le détail ajoute les articles et la livraison |
 | `GET /orders/counts` | A | nombre de commandes par statut |
 | `POST /orders/{id}/cancel` | C, A | annuler |
 | `PUT /orders/{id}/status` `{status}` | A | étape suivante |
 | `GET /coupons`, `/coupons/{id}` | C (utilisables), A | coupons |
 | `POST`, `PUT`, `DELETE /coupons[/{id}]` | A | gestion |
-| `GET /deliveries`, `/deliveries/{id}` | U (selon le rôle) | livraisons |
+| `GET /deliveries` (`status`, `state`, `order_id`), `/deliveries/{id}` | U (selon le rôle) | livraisons ; `state` : `in_progress`, `delivered_today` |
+| `GET /deliveries/counts` | A | nombre par onglet, et commandes à affecter |
 | `POST /deliveries` · `PUT /deliveries/{id}` | A | affecter, replanifier |
 | `PUT /deliveries/{id}/status` | L, A | `in_transit`, `delivered`, `failed` |
 | `PUT /deliveries/{id}/rating` `{rating}` | C | noter la livraison |
