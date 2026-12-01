@@ -4,7 +4,7 @@
 
 ## `GET /categories`
 
-`icon` est le chemin d'un fichier SVG servi par le backend (`/uploads/categories/<nom>.svg`), `null` sans icône.
+`icon` est le chemin d'un fichier SVG servi par le backend (`/uploads/categories/<nom>.svg`), `null` sans icône. Un admin reçoit en plus `product_count` (produits actifs et inactifs) sur chaque catégorie.
 
 ```bash
 curl "$API/categories"
@@ -18,6 +18,20 @@ Réponse `200` :
     "id": 1,
     "name": "alimentaire",
     "icon": "/uploads/categories/alimentaire.svg"
+  },
+  "…"
+]
+```
+
+Réponse `200` (admin) :
+
+```json
+[
+  {
+    "id": 1,
+    "name": "alimentaire",
+    "icon": "/uploads/categories/alimentaire.svg",
+    "product_count": 42
   },
   "…"
 ]
@@ -326,6 +340,8 @@ Réponse `201` :
   "id": 1326,
   "product_id": 756,
   "product_name": "Couffin en palmier",
+  "product_sku": "ART-001",
+  "product_image": "/uploads/products/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp",
   "unit_price": "48.000",
   "promo_price": "40.800",
   "discount_percent": "15.00",
@@ -337,8 +353,11 @@ Réponse `201` :
 
 ## `GET /promotions`
 
+Paramètres : `product_id`, `running` (booléen), `limit`, `offset`. Un admin peut aussi filtrer par `state` : `running`, `scheduled` ou `ended`.
+
 ```bash
-curl "$API/promotions?running=true&limit=2"
+curl "$API/promotions?state=running&limit=2" \
+  -H "Authorization: Bearer $ADMIN"
 ```
 
 Réponse `200` :
@@ -350,6 +369,8 @@ Réponse `200` :
       "id": 1326,
       "product_id": 756,
       "product_name": "Couffin en palmier",
+      "product_sku": "ART-001",
+      "product_image": "/uploads/products/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp",
       "unit_price": "48.000",
       "promo_price": "40.800",
       "discount_percent": "15.00",
@@ -359,6 +380,24 @@ Réponse `200` :
     }
   ],
   "total": 1
+}
+```
+
+## `GET /promotions/counts`
+
+Administrateur. Nombre de promotions par état.
+
+```bash
+curl "$API/promotions/counts" -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse `200` :
+
+```json
+{
+  "running": 41,
+  "scheduled": 3,
+  "ended": 1180
 }
 ```
 
@@ -375,6 +414,8 @@ Réponse `200` :
   "id": 1326,
   "product_id": 756,
   "product_name": "Couffin en palmier",
+  "product_sku": "ART-001",
+  "product_image": "/uploads/products/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp",
   "unit_price": "48.000",
   "promo_price": "40.800",
   "discount_percent": "15.00",
@@ -405,6 +446,8 @@ Réponse `200` :
   "id": 1326,
   "product_id": 756,
   "product_name": "Couffin en palmier",
+  "product_sku": "ART-001",
+  "product_image": "/uploads/products/f9fb87bf-fce3-4e83-8d28-1ff7abfd205d.webp",
   "unit_price": "48.000",
   "promo_price": "38.400",
   "discount_percent": "20.00",

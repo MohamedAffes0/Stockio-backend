@@ -51,6 +51,67 @@ async fn a_public_coupon_works_once_per_client() {
 }
 
 #[tokio::test]
+async fn an_admin_sorts_the_coupons_by_tab() {
+    run(|app| async move {
+        let admin = app.admin().await;
+        let client = app.client("amira@test.tn").await;
+        let client_id = app.user_id(&client).await;
+        let product = app.product(&admin, 10).await;
+        for (code, owner) in [("PUBLIC", None), ("PERSO", Some(client_id))] {
+            let body = Some(coupon(code, owner));
+            app.expect(StatusCode::CREATED, "POST", "/coupons", &admin, body)
+                .await;
+        }
+        let mut old = coupon("OLD", None);
+        old["starts_at"] = json!(Utc::now() - Duration::days(9));
+        old["ends_at"] = json!(Utc::now() - Duration::days(2));
+        app.expect(StatusCode::CREATED, "POST", "/coupons", &admin, Some(old))
+            .await;
+        app.add_to_cart(&client, product, 1).await;
+        let (status, order) = app.order(&client, Some("PERSO")).await;
+        assert_eq!(status, StatusCode::CREATED, "{order}");
+
+        let counts = app
+            .expect(StatusCode::OK, "GET", "/coupons/counts", &admin, None)
+            .await;
+        assert_eq!(counts["running"], 2);
+        assert_eq!(counts["general"], 1);
+        assert_eq!(counts["personal"], 1);
+        assert_eq!(counts["ended"], 1);
+        assert_eq!(counts["personal_used"], 1);
+        app.expect(
+            StatusCode::FORBIDDEN,
+            "GET",
+            "/coupons/counts",
+            &client,
+            None,
+        )
+        .await;
+
+        let personal = app
+            .expect(StatusCode::OK, "GET", "/coupons?tab=personal", &admin, None)
+            .await;
+        assert_eq!(personal["total"], 1);
+        let first = &personal["items"][0];
+        assert_eq!(first["code"], "PERSO");
+        assert_eq!(first["client_name"], "Client");
+        assert_eq!(first["state"], "running");
+        assert_eq!(first["times_used"], 1);
+        assert!(first["last_used_at"].is_string());
+
+        let ended = app
+            .expect(StatusCode::OK, "GET", "/coupons?tab=ended", &admin, None)
+            .await;
+        assert_eq!(ended["items"][0]["code"], "OLD");
+        let running = app
+            .expect(StatusCode::OK, "GET", "/coupons?tab=running", &admin, None)
+            .await;
+        assert_eq!(running["total"], 2);
+    })
+    .await;
+}
+
+#[tokio::test]
 async fn a_personal_coupon_belongs_to_its_owner() {
     run(|app| async move {
         let admin = app.admin().await;

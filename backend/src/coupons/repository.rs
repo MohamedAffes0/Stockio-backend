@@ -2,20 +2,28 @@
 
 use sqlx::PgPool;
 
-use super::{dtos::CouponInput, models::CouponRow};
+use super::{
+    dtos::{CouponInput, CouponTab},
+    models::{CouponRow, TabCounts},
+};
 
 /// SQL: columns of the coupon `c`.
 macro_rules! columns {
     () => {
         "SELECT c.id, c.code, c.discount_percent, c.min_order_amount, c.starts_at, c.ends_at,
                 c.client_id, now() BETWEEN c.starts_at AND c.ends_at AS is_running,
+                CASE WHEN now() < c.starts_at THEN 'scheduled'
+                    WHEN now() > c.ends_at THEN 'ended' ELSE 'running' END AS state,
+                (SELECT u.full_name FROM users u WHERE u.id = c.client_id) AS client_name,
                 (SELECT COUNT(*) FROM orders o
-                    WHERE o.coupon_id = c.id AND o.status <> 'cancelled') AS times_used "
+                    WHERE o.coupon_id = c.id AND o.status <> 'cancelled') AS times_used,
+                (SELECT MAX(o.ordered_at) FROM orders o
+                    WHERE o.coupon_id = c.id AND o.status <> 'cancelled') AS last_used_at "
     };
 }
 
 /// SQL: `$1` viewing client (`NULL` for admins, who see everything), `$2` owner,
-/// `$3` running only. A client only sees the coupons
+/// `$3` running only, `$4` tab. A client only sees the coupons
 /// still usable, with the rules of `orders::coupons`.
 macro_rules! filtered {
     () => {
@@ -28,7 +36,11 @@ macro_rules! filtered {
                             AND (c.client_id IS NOT NULL OR o.client_id = $1))
                 ))
                 AND ($2::bigint IS NULL OR c.client_id = $2)
-                AND (NOT $3 OR now() BETWEEN c.starts_at AND c.ends_at) "
+                AND (NOT $3 OR now() BETWEEN c.starts_at AND c.ends_at)
+                AND ($4::text IS NULL OR $4 = CASE
+                    WHEN now() > c.ends_at THEN 'ended'
+                    WHEN now() BETWEEN c.starts_at AND c.ends_at AND $4 = 'running' THEN 'running'
+                    WHEN c.client_id IS NULL THEN 'general' ELSE 'personal' END) "
     };
 }
 
@@ -37,6 +49,7 @@ pub struct Filter {
     pub viewer: Option<i64>,
     pub client_id: Option<i64>,
     pub running_only: bool,
+    pub tab: Option<CouponTab>,
 }
 
 pub async fn list(
@@ -48,11 +61,12 @@ pub async fn list(
     sqlx::query_as(concat!(
         columns!(),
         filtered!(),
-        "ORDER BY c.starts_at DESC, c.id DESC LIMIT $4 OFFSET $5"
+        "ORDER BY c.starts_at DESC, c.id DESC LIMIT $5 OFFSET $6"
     ))
     .bind(filter.viewer)
     .bind(filter.client_id)
     .bind(filter.running_only)
+    .bind(filter.tab.map(CouponTab::as_sql))
     .bind(limit)
     .bind(offset)
     .fetch_all(pool)
@@ -64,16 +78,34 @@ pub async fn count(pool: &PgPool, filter: &Filter) -> sqlx::Result<i64> {
         .bind(filter.viewer)
         .bind(filter.client_id)
         .bind(filter.running_only)
+        .bind(filter.tab.map(CouponTab::as_sql))
         .fetch_one(pool)
         .await
 }
 
+/// Coupons per tab: the same rules as the `$4` filter.
+pub async fn counts(pool: &PgPool) -> sqlx::Result<TabCounts> {
+    sqlx::query_as(
+        "SELECT COUNT(*) FILTER (WHERE now() BETWEEN starts_at AND ends_at) AS running,
+                COUNT(*) FILTER (WHERE client_id IS NULL AND now() <= ends_at) AS general,
+                COUNT(*) FILTER (WHERE client_id IS NOT NULL AND now() <= ends_at) AS personal,
+                COUNT(*) FILTER (WHERE now() > ends_at) AS ended,
+                COUNT(*) FILTER (WHERE client_id IS NOT NULL AND now() <= ends_at
+                    AND EXISTS (SELECT 1 FROM orders o
+                        WHERE o.coupon_id = c.id AND o.status <> 'cancelled')) AS personal_used
+            FROM coupons c",
+    )
+    .fetch_one(pool)
+    .await
+}
+
 /// `None` if unknown, or not visible to this viewer.
 pub async fn find(pool: &PgPool, id: i64, viewer: Option<i64>) -> sqlx::Result<Option<CouponRow>> {
-    sqlx::query_as(concat!(columns!(), filtered!(), "AND c.id = $4"))
+    sqlx::query_as(concat!(columns!(), filtered!(), "AND c.id = $5"))
         .bind(viewer)
         .bind(None::<i64>)
         .bind(false)
+        .bind(None::<&str>)
         .bind(id)
         .fetch_optional(pool)
         .await

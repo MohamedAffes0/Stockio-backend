@@ -8,7 +8,7 @@ use axum::{
 use sqlx::PgPool;
 
 use super::{
-    dtos::{Coupon, CouponList, ListCouponsQuery},
+    dtos::{Coupon, CouponCounts, CouponList, ListCouponsQuery},
     repository::{self, Filter},
 };
 use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
@@ -51,6 +51,8 @@ pub async fn list_coupons(
         viewer: viewer(&user)?,
         client_id: query.client_id,
         running_only: query.running.unwrap_or(false),
+        // Clients only see usable coupons anyway.
+        tab: query.tab.filter(|_| user.role == Role::Admin),
     };
     let limit = query
         .limit
@@ -72,6 +74,33 @@ pub async fn list_coupons(
             .collect(),
         total,
     }))
+}
+
+/// `GET /coupons/counts`: coupons per tab (admin).
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/coupons/counts",
+        tag = "Coupons",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Counts", body = CouponCounts),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 500, description = "Internal error")
+        )
+    )
+)]
+pub async fn count_coupons(
+    State(pool): State<PgPool>,
+    user: AuthenticatedUser,
+) -> Result<Json<CouponCounts>, StatusCode> {
+    user.require(Role::Admin)?;
+    repository::counts(&pool)
+        .await
+        .map(|counts| Json(counts.into()))
+        .map_err(database_error)
 }
 
 /// `GET /coupons/{id}`: one coupon.

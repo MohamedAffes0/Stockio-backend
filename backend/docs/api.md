@@ -69,7 +69,8 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `POST /products/{id}/stock` `{change}` | A | ajouter ou retirer du stock |
 | `GET /products/{id}/images` | P | adresses des images |
 | `POST /products/{id}/images` · `DELETE .../{file}` | A | ajout, suppression |
-| `GET /promotions`, `/promotions/{id}` | P | promotions |
+| `GET /promotions` (`state`, `product_id`), `/promotions/{id}` | P | promotions ; `state` (`running`/`scheduled`/`ended`) : A ; chaque promotion porte `product_sku`, `product_image` |
+| `GET /promotions/counts` | A | nombre par état (`running`, `scheduled`, `ended`) |
 | `POST`, `PUT`, `DELETE /promotions[/{id}]` | A | gestion |
 | `GET /products/{id}/reviews` | P | notes, moyenne, répartition ; note du client connecté |
 | `PUT /products/{id}/review` `{rating}` | C | noter un produit reçu |
@@ -87,7 +88,8 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET /orders/counts` | A | nombre de commandes par statut |
 | `POST /orders/{id}/cancel` | C, A | annuler |
 | `PUT /orders/{id}/status` `{status}` | A | étape suivante |
-| `GET /coupons`, `/coupons/{id}` | C (utilisables), A | coupons |
+| `GET /coupons` (`tab`, `client_id`), `/coupons/{id}` | C (utilisables), A | coupons ; `tab` (`running`/`general`/`personal`/`ended`) : A ; chaque coupon porte `state`, `client_name`, `times_used`, `last_used_at` |
+| `GET /coupons/counts` | A | nombre par onglet (`running`, `general`, `personal`, `ended`, `personal_used`) |
 | `POST`, `PUT`, `DELETE /coupons[/{id}]` | A | gestion |
 | `GET /deliveries` (`status`, `state`, `order_id`), `/deliveries/{id}` | U (selon le rôle) | livraisons ; `state` : `in_progress`, `delivered_today` |
 | `GET /deliveries/counts` | A | nombre par onglet, et commandes à affecter |

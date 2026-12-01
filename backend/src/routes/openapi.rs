@@ -88,6 +88,7 @@ use crate::{
         promotion_admin_routes::update_promotion,
         promotion_admin_routes::delete_promotion,
         coupon_routes::list_coupons,
+        coupon_routes::count_coupons,
         coupon_routes::get_coupon,
         coupon_admin_routes::create_coupon,
         coupon_admin_routes::update_coupon,

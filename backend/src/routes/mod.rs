@@ -171,6 +171,7 @@ pub fn router() -> Router<AppState> {
             "/coupons/candidates",
             get(targeting_routes::list_candidates),
         )
+        .route("/coupons/counts", get(coupon_routes::count_coupons))
         .route("/coupons/campaigns", post(campaign_routes::create_campaign))
         .route(
             "/coupons/{id}",

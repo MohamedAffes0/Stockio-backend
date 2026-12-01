@@ -4,7 +4,7 @@ use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-use super::models::CouponRow;
+use super::models::{CouponRow, TabCounts};
 
 #[derive(Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
@@ -14,10 +14,35 @@ pub struct ListCouponsQuery {
     pub client_id: Option<i64>,
     /// Restrict to the running ones (clients always get only those).
     pub running: Option<bool>,
+    /// Admins only: restrict to one tab of the admin list.
+    pub tab: Option<CouponTab>,
     /// Page size: 20 by default, 100 at most.
     pub limit: Option<i64>,
     /// Number of coupons to skip.
     pub offset: Option<i64>,
+}
+
+/// Tabs of the admin list. `general` and `personal` leave out the ended ones.
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub enum CouponTab {
+    Running,
+    General,
+    Personal,
+    Ended,
+}
+
+impl CouponTab {
+    /// Value compared with the tab computed in SQL.
+    pub fn as_sql(self) -> &'static str {
+        match self {
+            Self::Running => "running",
+            Self::General => "general",
+            Self::Personal => "personal",
+            Self::Ended => "ended",
+        }
+    }
 }
 
 /// Whole coupon, used to create and to replace one.
@@ -55,9 +80,17 @@ pub struct Coupon {
     /// `null` for a public coupon.
     pub client_id: Option<i64>,
     pub is_running: bool,
+    /// `running`, `scheduled` or `ended`.
+    pub state: String,
+    /// Admins only: owner of a personal coupon.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_name: Option<String>,
     /// Admins only: orders using it, cancelled ones excluded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub times_used: Option<i64>,
+    /// Admins only: date of the latest of those orders.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_used_at: Option<DateTime<Utc>>,
 }
 
 impl Coupon {
@@ -71,7 +104,36 @@ impl Coupon {
             ends_at: row.ends_at,
             client_id: row.client_id,
             is_running: row.is_running,
+            state: row.state,
+            client_name: row.client_name.filter(|_| is_admin),
             times_used: is_admin.then_some(row.times_used),
+            last_used_at: row.last_used_at.filter(|_| is_admin),
+        }
+    }
+}
+
+/// Number beside each tab of the coupons.
+#[derive(Serialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CouponCounts {
+    pub running: i64,
+    /// Public coupons not ended.
+    pub general: i64,
+    /// Personal coupons not ended.
+    pub personal: i64,
+    pub ended: i64,
+    /// Personal coupons not ended that an order already used.
+    pub personal_used: i64,
+}
+
+impl From<TabCounts> for CouponCounts {
+    fn from(counts: TabCounts) -> Self {
+        Self {
+            running: counts.running,
+            general: counts.general,
+            personal: counts.personal,
+            ended: counts.ended,
+            personal_used: counts.personal_used,
         }
     }
 }
