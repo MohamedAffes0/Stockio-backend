@@ -36,4 +36,19 @@ pub struct UpdateCarrierRequest {
 pub struct ListCarriersQuery {
     /// Only the carriers of this governorate.
     pub zone: Option<String>,
+    /// Only the carriers with this vehicle: `moto`, `voiture`, `camionnette` or `camion`.
+    pub vehicle_type: Option<VehicleType>,
+    /// Part of the name, the company or the zone.
+    pub q: Option<String>,
+}
+
+/// Carriers per vehicle, beside the tabs of the list.
+#[derive(Serialize, FromRow)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CarrierCounts {
+    pub all: i64,
+    pub moto: i64,
+    pub voiture: i64,
+    pub camionnette: i64,
+    pub camion: i64,
 }

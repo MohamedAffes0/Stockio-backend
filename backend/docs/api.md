@@ -53,7 +53,8 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET`, `PUT /users/{id}` · `PUT /users/{id}/password` | A ou soi-même | compte, mot de passe |
 | `DELETE /users/{id}` | A | suppression (pas son propre compte) |
 | `GET`, `PUT /clients/me` | C | profil client (facultatif) |
-| `GET /carriers` | A | livreurs, avec leurs livraisons en cours |
+| `GET /carriers` | A | livreurs (`zone`, `vehicle_type`, `q`), avec leurs livraisons en cours |
+| `GET /carriers/counts` | A | livreurs par véhicule |
 | `GET`, `PUT /carriers/{id}` | A ou soi-même | fiche livreur |
 
 ### Catalogue

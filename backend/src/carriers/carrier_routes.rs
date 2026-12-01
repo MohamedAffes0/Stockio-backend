@@ -8,12 +8,13 @@ use axum::{
 use sqlx::PgPool;
 
 use super::{
-    dtos::{Carrier, ListCarriersQuery, UpdateCarrierRequest},
+    dtos::{Carrier, CarrierCounts, ListCarriersQuery, UpdateCarrierRequest},
     repository,
 };
 use crate::{
     auth::extractor::{AuthenticatedUser, require_self_or_admin},
     errors::database_error,
+    products::product_routes::search_pattern,
     users::{models::Role, validation::required},
 };
 
@@ -48,7 +49,40 @@ pub async fn list_carriers(
     Query(query): Query<ListCarriersQuery>,
 ) -> Result<Json<Vec<Carrier>>, StatusCode> {
     user.require(Role::Admin)?;
-    repository::list(&pool, query.zone.as_deref())
+    let pattern = search_pattern(query.q.as_deref());
+    repository::list(
+        &pool,
+        query.zone.as_deref(),
+        query.vehicle_type,
+        pattern.as_deref(),
+    )
+    .await
+    .map(Json)
+    .map_err(database_error)
+}
+
+/// `GET /carriers/counts`: carriers per vehicle (admin).
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        get,
+        path = "/carriers/counts",
+        tag = "Carriers",
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 200, description = "Counts", body = CarrierCounts),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin"),
+            (status = 500, description = "Internal error")
+        )
+    )
+)]
+pub async fn count_carriers(
+    State(pool): State<PgPool>,
+    user: AuthenticatedUser,
+) -> Result<Json<CarrierCounts>, StatusCode> {
+    user.require(Role::Admin)?;
+    repository::counts(&pool)
         .await
         .map(Json)
         .map_err(database_error)

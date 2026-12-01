@@ -5,6 +5,7 @@
 mod alerts;
 mod app;
 mod auth;
+mod carriers;
 mod categories;
 mod coupons;
 mod deliveries;

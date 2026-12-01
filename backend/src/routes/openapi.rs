@@ -56,6 +56,7 @@ use crate::{
         status_routes::cancel_order,
         status_routes::update_status,
         carrier_routes::list_carriers,
+        carrier_routes::count_carriers,
         carrier_routes::get_carrier,
         carrier_routes::update_carrier,
         delivery_routes::list_deliveries,

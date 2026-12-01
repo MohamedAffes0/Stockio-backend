@@ -296,8 +296,10 @@ Réponse `200` :
 
 ## `GET /carriers`
 
+Filtres facultatifs : `zone` (gouvernorat exact), `vehicle_type` (`moto`, `voiture`, `camionnette`, `camion`) et `q` (partie du nom, de la société ou de la zone, sans tenir compte de la casse).
+
 ```bash
-curl "$API/carriers" \
+curl "$API/carriers?vehicle_type=moto&q=rapido" \
   -H "Authorization: Bearer $ADMIN"
 ```
 
@@ -317,6 +319,21 @@ Réponse `200` :
   },
   "…"
 ]
+```
+
+## `GET /carriers/counts`
+
+Nombre de livreurs par véhicule, pour les onglets de la liste (admin).
+
+```bash
+curl "$API/carriers/counts" \
+  -H "Authorization: Bearer $ADMIN"
+```
+
+Réponse `200` :
+
+```json
+{ "all": 40, "moto": 14, "voiture": 26, "camionnette": 0, "camion": 0 }
 ```
 
 ## `GET /carriers/{id}`

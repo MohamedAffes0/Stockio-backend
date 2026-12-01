@@ -37,7 +37,7 @@ async fn add_cover(pool: &PgPool, products: &mut [Product]) -> Result<(), Status
 }
 
 /// Turns the searched text into an `ILIKE` pattern, wildcards taken literally.
-fn search_pattern(q: Option<&str>) -> Option<String> {
+pub(crate) fn search_pattern(q: Option<&str>) -> Option<String> {
     let q = q?.trim();
     if q.is_empty() {
         return None;

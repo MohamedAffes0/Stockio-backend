@@ -2,7 +2,7 @@
 
 use sqlx::PgPool;
 
-use super::dtos::Carrier;
+use super::dtos::{Carrier, CarrierCounts};
 use crate::users::models::VehicleType;
 
 macro_rules! select_carrier {
@@ -15,13 +15,39 @@ macro_rules! select_carrier {
     };
 }
 
-pub async fn list(pool: &PgPool, zone: Option<&str>) -> sqlx::Result<Vec<Carrier>> {
+/// The carriers of a zone and a vehicle whose name, company or zone matches
+/// the `ILIKE` pattern.
+pub async fn list(
+    pool: &PgPool,
+    zone: Option<&str>,
+    vehicle: Option<VehicleType>,
+    pattern: Option<&str>,
+) -> sqlx::Result<Vec<Carrier>> {
     sqlx::query_as(concat!(
         select_carrier!(),
-        "WHERE $1::text IS NULL OR c.zone::text = $1 ORDER BY c.user_id"
+        "WHERE ($1::text IS NULL OR c.zone::text = $1)
+            AND ($2::text IS NULL OR c.vehicle_type = $2)
+            AND ($3::text IS NULL OR u.full_name ILIKE $3 OR c.company_name ILIKE $3
+                OR c.zone::text ILIKE $3)
+            ORDER BY c.user_id"
     ))
     .bind(zone)
+    .bind(vehicle.map(VehicleType::as_str))
+    .bind(pattern)
     .fetch_all(pool)
+    .await
+}
+
+pub async fn counts(pool: &PgPool) -> sqlx::Result<CarrierCounts> {
+    sqlx::query_as(
+        "SELECT COUNT(*) AS all,
+                COUNT(*) FILTER (WHERE vehicle_type = 'moto') AS moto,
+                COUNT(*) FILTER (WHERE vehicle_type = 'voiture') AS voiture,
+                COUNT(*) FILTER (WHERE vehicle_type = 'camionnette') AS camionnette,
+                COUNT(*) FILTER (WHERE vehicle_type = 'camion') AS camion
+            FROM carriers",
+    )
+    .fetch_one(pool)
     .await
 }
 

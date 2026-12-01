@@ -90,6 +90,7 @@ pub fn router() -> Router<AppState> {
         .route("/orders/{id}/status", put(status_routes::update_status))
         // Carriers
         .route("/carriers", get(carrier_routes::list_carriers))
+        .route("/carriers/counts", get(carrier_routes::count_carriers))
         .route(
             "/carriers/{id}",
             get(carrier_routes::get_carrier).put(carrier_routes::update_carrier),
