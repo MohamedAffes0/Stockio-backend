@@ -12,5 +12,6 @@ mod deliveries;
 mod forecasts;
 mod orders;
 mod products;
+mod promotions;
 mod reviews;
 mod stats;

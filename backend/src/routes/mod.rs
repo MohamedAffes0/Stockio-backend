@@ -153,6 +153,10 @@ pub fn router() -> Router<AppState> {
             get(promotion_routes::list_promotions).post(promotion_admin_routes::create_promotion),
         )
         .route(
+            "/promotions/counts",
+            get(promotion_routes::count_promotions),
+        )
+        .route(
             "/promotions/{id}",
             get(promotion_routes::get_promotion)
                 .put(promotion_admin_routes::update_promotion)

@@ -83,6 +83,7 @@ use crate::{
         image_routes::delete_image,
         promotion_routes::list_promotions,
         promotion_routes::get_promotion,
+        promotion_routes::count_promotions,
         promotion_admin_routes::create_promotion,
         promotion_admin_routes::update_promotion,
         promotion_admin_routes::delete_promotion,
