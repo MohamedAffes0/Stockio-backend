@@ -10,6 +10,17 @@ pub async fn list(pool: &PgPool) -> sqlx::Result<Vec<Category>> {
         .await
 }
 
+/// With the number of products of each, for an admin.
+pub async fn list_counted(pool: &PgPool) -> sqlx::Result<Vec<Category>> {
+    sqlx::query_as(
+        "SELECT c.id, c.name, c.icon, COUNT(p.id) AS product_count
+            FROM categories c LEFT JOIN products p ON p.category_id = c.id
+            GROUP BY c.id ORDER BY c.id",
+    )
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn find(pool: &PgPool, id: i32) -> sqlx::Result<Option<Category>> {
     sqlx::query_as("SELECT id, name, icon FROM categories WHERE id = $1")
         .bind(id)

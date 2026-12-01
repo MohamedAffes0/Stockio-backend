@@ -3,7 +3,7 @@
 use axum::http::StatusCode;
 use serde_json::Value;
 
-use super::app::{TestApp, run};
+use super::app::{TestApp, product_body, run};
 
 const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg"><path d="M2 2h20"/></svg>"#;
 
@@ -73,6 +73,41 @@ async fn refuses_a_file_that_is_not_a_safe_svg() {
         }
         let files = std::fs::read_dir(app.uploads.join("categories")).unwrap();
         assert_eq!(files.count(), 1);
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn only_an_admin_reads_the_product_count_of_each_category() {
+    run(|app| async move {
+        let admin = app.admin().await;
+        let (_, empty) = app
+            .send_category("POST", "/categories", &admin, "vide", None)
+            .await;
+        let (_, used) = app
+            .send_category("POST", "/categories", &admin, "garnie", None)
+            .await;
+        // An inactive product counts too: it also prevents the deletion.
+        for (sku, active) in [("A", true), ("B", false)] {
+            let body = product_body(sku, &used["id"], active);
+            app.expect(StatusCode::CREATED, "POST", "/products", &admin, Some(body))
+                .await;
+        }
+
+        let (_, counted) = app.call("GET", "/categories", Some(&admin), None).await;
+        let count = |id: &Value| {
+            counted
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|category| category["id"] == *id)
+                .map(|category| category["product_count"].clone())
+        };
+        assert_eq!(count(&empty["id"]), Some(Value::from(0)));
+        assert_eq!(count(&used["id"]), Some(Value::from(2)));
+
+        let (_, public) = app.call("GET", "/categories", None, None).await;
+        assert!(public[0].get("product_count").is_none());
     })
     .await;
 }

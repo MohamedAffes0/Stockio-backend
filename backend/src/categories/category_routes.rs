@@ -8,9 +8,10 @@ use axum::{
 use sqlx::PgPool;
 
 use super::{models::Category, repository};
-use crate::errors::database_error;
+use crate::{auth::extractor::AuthenticatedUser, errors::database_error, users::models::Role};
 
-/// `GET /categories`: needed to choose a product category.
+/// `GET /categories`: needed to choose a product category. An admin also gets
+/// the `product_count` of each.
 #[cfg_attr(
     feature = "openapi",
     utoipa::path(
@@ -25,11 +26,15 @@ use crate::errors::database_error;
 )]
 pub async fn list_categories(
     State(pool): State<PgPool>,
+    user: Option<AuthenticatedUser>,
 ) -> Result<Json<Vec<Category>>, StatusCode> {
-    repository::list(&pool)
-        .await
-        .map(Json)
-        .map_err(database_error)
+    let is_admin = user.is_some_and(|user| user.role == Role::Admin);
+    let categories = if is_admin {
+        repository::list_counted(&pool).await
+    } else {
+        repository::list(&pool).await
+    };
+    categories.map(Json).map_err(database_error)
 }
 
 /// `GET /categories/{id}`: one category.
