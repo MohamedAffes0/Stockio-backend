@@ -51,6 +51,7 @@ macro_rules! from_where {
               AND ($5::text IS NULL OR d.status = $5)
               AND ($6::text IS NULL
                 OR ($6 = 'in_progress' AND d.status IN ('assigned', 'in_transit'))
+                OR ($6 = 'finished' AND d.status IN ('delivered', 'failed'))
                 OR ($6 = 'delivered_today' AND ",
             delivered_today!(),
             ")) "
@@ -69,7 +70,10 @@ pub async fn list(
     sqlx::query_as(concat!(
         "SELECT d.id, d.order_id, d.carrier_id, c.company_name AS carrier_company,
                 ca.phone AS carrier_phone, d.status, d.shipped_at, d.promised_at,
-                d.delivered_at, d.distance_km, d.delay_reason, d.client_rating,
+                d.delivered_at,
+                CASE WHEN d.status IN ('delivered', 'failed')
+                    THEN COALESCE(d.delivered_at, d.shipped_at) END AS finished_at,
+                d.distance_km, d.delay_reason, d.client_rating,
                 $1::bigint IS NULL AND $2::bigint IS NULL AND ",
         delay_alert!(),
         "AS delay_alert,
@@ -77,11 +81,16 @@ pub async fn list(
                 o.delivery_address, o.delivery_phone,
                 CASE WHEN EXISTS (SELECT 1 FROM transactions t WHERE t.order_id = o.id
                         AND t.method = 'cash_on_delivery' AND t.status = 'pending')
-                    THEN o.total ELSE 0 END AS amount_to_collect ",
+                    THEN o.total ELSE 0 END AS amount_to_collect,
+                o.total AS order_total,
+                (SELECT t.method FROM transactions t WHERE t.order_id = o.id
+                    ORDER BY t.id DESC LIMIT 1) AS payment_method ",
         from_where!(),
         "ORDER BY CASE WHEN $6 = 'in_progress' THEN NOT ",
         delay_alert!(),
         "END, CASE WHEN $6 = 'in_progress' THEN d.promised_at END,
+            CASE WHEN $6 = 'finished' THEN COALESCE(d.delivered_at, d.shipped_at) END
+                DESC NULLS LAST,
             d.id DESC LIMIT $7 OFFSET $8"
     ))
     .bind(scope.carrier_id)

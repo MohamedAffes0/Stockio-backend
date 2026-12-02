@@ -45,6 +45,8 @@ pub enum DeliveryState {
     InProgress,
     /// Delivered since the start of the Tunisian day.
     DeliveredToday,
+    /// Delivered or failed, the most recent first (history of a carrier).
+    Finished,
 }
 
 impl DeliveryState {
@@ -52,6 +54,7 @@ impl DeliveryState {
         match self {
             Self::InProgress => "in_progress",
             Self::DeliveredToday => "delivered_today",
+            Self::Finished => "finished",
         }
     }
 }
@@ -96,6 +99,9 @@ pub struct Delivery {
     pub shipped_at: Option<DateTime<Utc>>,
     pub promised_at: Option<DateTime<Utc>>,
     pub delivered_at: Option<DateTime<Utc>>,
+    /// When it ended, for a delivered or failed one. A failure has no date of
+    /// its own, so it is the one it was shipped.
+    pub finished_at: Option<DateTime<Utc>>,
     #[cfg_attr(feature = "openapi", schema(value_type = Option<String>))]
     pub distance_km: Option<Decimal>,
     pub delay_reason: Option<String>,
@@ -110,4 +116,10 @@ pub struct Delivery {
     /// Order total if it is still to be paid on delivery, otherwise `0`.
     #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub amount_to_collect: Decimal,
+    /// Total of the order.
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub order_total: Decimal,
+    /// Method of the last payment of the order: `card`, `cash_on_delivery`,
+    /// `e_dinar` or `bank_transfer`.
+    pub payment_method: Option<String>,
 }

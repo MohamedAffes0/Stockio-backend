@@ -191,6 +191,14 @@ async fn an_admin_follows_the_deliveries_by_tab() {
         let today = get("/deliveries?state=delivered_today").await;
         assert_eq!(today["total"], 1);
         assert_eq!(today["items"][0]["id"], ids[0]);
+        let finished = get("/deliveries?state=finished").await;
+        assert_eq!(finished["total"], 1);
+        assert_eq!(finished["items"][0]["id"], ids[0]);
+        assert!(finished["items"][0]["finished_at"].is_string());
+        assert!(finished["items"][0]["order_total"].is_string());
+        // Still on its way: no end.
+        let open = get(&format!("/deliveries/{}", ids[1])).await;
+        assert!(open["finished_at"].is_null());
         let counts = get("/deliveries/counts").await;
         assert_eq!(
             counts,

@@ -94,7 +94,7 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET /coupons` (`tab`, `client_id`), `/coupons/{id}` | C (utilisables), A | coupons ; `tab` (`running`/`general`/`personal`/`ended`) : A ; chaque coupon porte `state`, `client_name`, `times_used`, `last_used_at` |
 | `GET /coupons/counts` | A | nombre par onglet (`running`, `general`, `personal`, `ended`, `personal_used`) |
 | `POST`, `PUT`, `DELETE /coupons[/{id}]` | A | gestion |
-| `GET /deliveries` (`status`, `state`, `order_id`), `/deliveries/{id}` | U (selon le rôle) | livraisons ; `state` : `in_progress`, `delivered_today` |
+| `GET /deliveries` (`status`, `state`, `order_id`), `/deliveries/{id}` | U (selon le rôle) | livraisons ; `state` : `in_progress`, `delivered_today`, `finished` (livrées ou échouées, historique) |
 | `GET /deliveries/counts` | A | nombre par onglet, et commandes à affecter |
 | `POST /deliveries` · `PUT /deliveries/{id}` | A | affecter, replanifier |
 | `PUT /deliveries/{id}/status` | L, A | `in_transit`, `delivered`, `failed` |
