@@ -2,7 +2,7 @@
 
 [← README du backend](../README.md)
 
-Depuis `backend/` :
+Depuis la racine :
 
 ```bash
 cargo fmt --check

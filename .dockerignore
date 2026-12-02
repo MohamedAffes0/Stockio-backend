@@ -5,3 +5,8 @@ Dockerfile
 .dockerignore
 .gitignore
 uploads
+.git
+.github
+.claude
+docs
+*.md

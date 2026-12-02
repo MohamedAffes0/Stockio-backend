@@ -23,7 +23,7 @@ services:
       retries: 20
 
   backend:
-    build: ./backend
+    build: .
     restart: unless-stopped
     depends_on:
       db:

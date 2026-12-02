@@ -27,7 +27,7 @@ L'état partagé entre les handlers (`AppState`) contient : le pool PostgreSQL (
 ## Structure du code
 
 ```
-backend/
+stockio-app/
 ├── migrations/        schéma SQL, intégré au binaire
 └── src/
     ├── main.rs        initialisation uniquement

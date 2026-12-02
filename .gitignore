@@ -1,2 +1,4 @@
 CLAUDE.md
 .env
+/target
+/uploads

@@ -30,20 +30,15 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v7
 
-      # Same version as backend/Dockerfile.
+      # Same version as Dockerfile.
       - uses: dtolnay/rust-toolchain@1.97.1
         with:
           components: clippy, rustfmt
 
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: backend
 
       - name: Format
         run: cargo fmt --check
