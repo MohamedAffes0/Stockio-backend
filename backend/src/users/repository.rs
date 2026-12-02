@@ -9,12 +9,10 @@ use super::{
 use crate::auth::models::Credentials;
 
 pub async fn find_profile(pool: &PgPool, id: i64) -> sqlx::Result<Option<UserProfile>> {
-    sqlx::query_as(
-        "SELECT id, email, full_name, phone, role, is_active FROM users WHERE id = $1",
-    )
-    .bind(id)
-    .fetch_optional(pool)
-    .await
+    sqlx::query_as("SELECT id, email, full_name, phone, role, is_active FROM users WHERE id = $1")
+        .bind(id)
+        .fetch_optional(pool)
+        .await
 }
 
 /// Data needed to check a login. Returns `None` for unknown or inactive accounts.

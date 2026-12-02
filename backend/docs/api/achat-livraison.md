@@ -476,6 +476,7 @@ Réponse `201` :
   "shipped_at": null,
   "promised_at": "2026-12-01T12:00:00Z",
   "delivered_at": null,
+  "finished_at": null,
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
@@ -484,7 +485,9 @@ Réponse `201` :
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
   "delivery_phone": "20123456",
-  "amount_to_collect": "74.584"
+  "amount_to_collect": "74.584",
+  "order_total": "74.584",
+  "payment_method": "cash_on_delivery"
 }
 ```
 
@@ -514,6 +517,7 @@ Réponse `200` :
   "shipped_at": null,
   "promised_at": "2026-12-02T12:00:00Z",
   "delivered_at": null,
+  "finished_at": null,
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
@@ -522,7 +526,9 @@ Réponse `200` :
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
   "delivery_phone": "20123456",
-  "amount_to_collect": "74.584"
+  "amount_to_collect": "74.584",
+  "order_total": "74.584",
+  "payment_method": "cash_on_delivery"
 }
 ```
 
@@ -548,6 +554,7 @@ Réponse `200` :
       "shipped_at": null,
       "promised_at": "2026-12-02T12:00:00Z",
       "delivered_at": null,
+      "finished_at": null,
       "distance_km": "18.5",
       "delay_reason": null,
       "client_rating": null,
@@ -556,7 +563,9 @@ Réponse `200` :
       "governorate": "Tunis",
       "delivery_address": "12 rue de Carthage",
       "delivery_phone": "20123456",
-      "amount_to_collect": "74.584"
+      "amount_to_collect": "74.584",
+      "order_total": "74.584",
+      "payment_method": "cash_on_delivery"
     },
     "…"
   ],
@@ -584,6 +593,8 @@ Réponse `200` :
 
 `GET /deliveries?state=in_progress` liste les livraisons affectées ou en route, celles à risque puis les plus urgentes d'abord ; `state=delivered_today` celles livrées depuis le début du jour tunisien. `GET /orders?to_assign=true` donne les commandes confirmées sans livreur. `delay_alert` signale une alerte de retard ouverte ; il reste `false` pour un client ou un livreur.
 
+`state=finished` liste les livraisons terminées (`delivered` ou `failed`), la plus récente d'abord : c'est l'historique d'un livreur, que `status=delivered` ou `status=failed` restreint à un type. Chaque livraison porte `finished_at` (fin d'une livraison terminée, `null` sinon ; un échec n'a pas de date propre, c'est celle de son expédition), `order_total` (total de la commande) et `payment_method` (méthode du dernier paiement de la commande : `card`, `cash_on_delivery`, `e_dinar` ou `bank_transfer`, `null` sans paiement). Un livreur ne voit que ses livraisons.
+
 ## `GET /deliveries/{id}`
 
 ```bash
@@ -604,6 +615,7 @@ Réponse `200` :
   "shipped_at": null,
   "promised_at": "2026-12-02T12:00:00Z",
   "delivered_at": null,
+  "finished_at": null,
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
@@ -612,7 +624,9 @@ Réponse `200` :
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
   "delivery_phone": "20123456",
-  "amount_to_collect": "74.584"
+  "amount_to_collect": "74.584",
+  "order_total": "74.584",
+  "payment_method": "cash_on_delivery"
 }
 ```
 
@@ -640,6 +654,7 @@ Réponse `200` :
   "shipped_at": "2026-11-29T09:50:45.713959Z",
   "promised_at": "2026-12-02T12:00:00Z",
   "delivered_at": null,
+  "finished_at": null,
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": null,
@@ -648,7 +663,9 @@ Réponse `200` :
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
   "delivery_phone": "20123456",
-  "amount_to_collect": "74.584"
+  "amount_to_collect": "74.584",
+  "order_total": "74.584",
+  "payment_method": "cash_on_delivery"
 }
 ```
 
@@ -674,6 +691,7 @@ Réponse `200` :
   "shipped_at": "2026-11-29T09:50:45.713959Z",
   "promised_at": "2026-12-02T12:00:00Z",
   "delivered_at": "2026-11-29T09:50:45.729938Z",
+  "finished_at": "2026-11-29T09:50:45.729938Z",
   "distance_km": "18.5",
   "delay_reason": null,
   "client_rating": 5,
@@ -682,7 +700,9 @@ Réponse `200` :
   "governorate": "Tunis",
   "delivery_address": "12 rue de Carthage",
   "delivery_phone": "20123456",
-  "amount_to_collect": "0"
+  "amount_to_collect": "0",
+  "order_total": "74.584",
+  "payment_method": "cash_on_delivery"
 }
 ```
 
