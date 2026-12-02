@@ -27,11 +27,11 @@ cargo run                         # production
 cargo run --features openapi      # avec Swagger UI sur /swagger-ui
 ```
 
-**Avec Docker** (à la racine, `Stockio-ml` à côté avec ses modèles entraînés) :
+**Avec Docker** (depuis le dossier parent, qui contient `stockio-app`, `Stockio-frontend` et `Stockio-ml` avec ses modèles entraînés) :
 
 ```bash
 cp .env.example .env              # puis remplir
-docker compose up --build         # API :3000, PostgreSQL :5433
+docker compose up --build         # web :8080, API :3000, PostgreSQL :5433
 ```
 
 | Variable | Rôle | Défaut |
@@ -47,4 +47,4 @@ docker compose up --build         # API :3000, PostgreSQL :5433
 | `FREE_SHIPPING_THRESHOLD` | livraison gratuite à partir de | 150.000 |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` | premier admin, créé si aucun ne peut se connecter | — |
 
-Sous Docker, la configuration vient du fichier `.env` de la racine. Pour charger les données d'exemple (`Stockio-ml/db/import.sql`), faites l'import **avant** de créer le premier admin, sinon les identifiants entrent en conflit.
+Sous Docker, la configuration vient du fichier `.env` du dossier parent. Pour charger les données d'exemple (`Stockio-ml/db/import.sql`), faites l'import **avant** de créer le premier admin, sinon les identifiants entrent en conflit.
