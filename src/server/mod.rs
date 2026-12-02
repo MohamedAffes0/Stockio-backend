@@ -5,8 +5,9 @@ mod uploads;
 use std::env;
 
 use axum::extract::FromRef;
+use axum::http::{HeaderValue, Method, header};
 use sqlx::PgPool;
-use tower_http::trace::TraceLayer;
+use tower_http::{cors::CorsLayer, trace::TraceLayer};
 use tracing_subscriber::EnvFilter;
 
 use crate::{
@@ -44,6 +45,7 @@ pub async fn run(state: AppState) -> anyhow::Result<()> {
     let app = routes::router()
         .nest("/uploads", uploads::router(state.storage.root()))
         .layer(TraceLayer::new_for_http())
+        .layer(cors())
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind(&bind_addr).await?;
@@ -52,6 +54,27 @@ pub async fn run(state: AppState) -> anyhow::Result<()> {
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     Ok(())
+}
+
+/// Lets the origins of `CORS_ORIGINS` (comma separated, e.g. `https://localhost` for the Android
+/// app) call the API from a browser; none is allowed when it is not set.
+fn cors() -> CorsLayer {
+    let origins: Vec<HeaderValue> = env::var("CORS_ORIGINS")
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|origin| HeaderValue::from_str(origin.trim()).ok())
+        .filter(|origin| !origin.is_empty())
+        .collect();
+    CorsLayer::new()
+        .allow_origin(origins)
+        .allow_methods([
+            Method::GET,
+            Method::POST,
+            Method::PUT,
+            Method::PATCH,
+            Method::DELETE,
+        ])
+        .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE])
 }
 
 async fn shutdown_signal() {

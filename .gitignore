@@ -2,3 +2,7 @@ CLAUDE.md
 .env
 /target
 /uploads
+.claude
+.idea
+.vscode
+*.pem

@@ -39,6 +39,7 @@ docker compose up --build         # web :8080, API :3000, PostgreSQL :5433
 | `DATABASE_URL` | connexion PostgreSQL | obligatoire |
 | `JWT_SECRET` | signature des jetons (32 caractères minimum) | obligatoire |
 | `BIND_ADDR` | adresse d'écoute | `127.0.0.1:3000` |
+| `CORS_ORIGINS` | origines autorisées à appeler l'API depuis un navigateur, séparées par des virgules (l'appli Android : `http://localhost`, ou `https://localhost` avec un backend en HTTPS) | aucune |
 | `ACCESS_TOKEN_EXPIRATION_MINUTES` | durée du jeton d'accès | 60 |
 | `REFRESH_TOKEN_EXPIRATION_DAYS` | durée du jeton de renouvellement | 7 |
 | `UPLOAD_DIR` | dossier des images | `uploads` |
