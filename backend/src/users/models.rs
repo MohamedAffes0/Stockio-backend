@@ -46,6 +46,7 @@ pub struct UserProfile {
     pub phone: Option<String>,
     #[sqlx(try_from = "String")]
     pub role: Role,
+    pub is_active: bool,
 }
 
 /// A user as returned by the admin list (includes optional carrier details).
@@ -58,6 +59,7 @@ pub struct AdminUserRow {
     pub phone: Option<String>,
     #[sqlx(try_from = "String")]
     pub role: Role,
+    pub is_active: bool,
     /// Only set for carriers.
     pub company_name: Option<String>,
     /// `moto`, `voiture`, `camionnette` or `camion`; only set for carriers.

@@ -118,6 +118,7 @@ Réponse `200` :
       "full_name": "Fares Haddad",
       "phone": null,
       "role": "client",
+      "is_active": true,
       "company_name": null,
       "vehicle_type": null,
       "zone": null
@@ -143,6 +144,7 @@ curl "$API/users?role=carrier&limit=1" \
       "full_name": "Karim Trabelsi",
       "phone": null,
       "role": "carrier",
+      "is_active": true,
       "company_name": "Rapido 1",
       "vehicle_type": "moto",
       "zone": "Béja"
@@ -195,7 +197,8 @@ Réponse `201` :
   "email": "livreur2@exemple.tn",
   "full_name": "Nizar Jlassi",
   "phone": "98765432",
-  "role": "carrier"
+  "role": "carrier",
+  "is_active": true
 }
 ```
 
@@ -214,7 +217,8 @@ Réponse `200` :
   "email": "livreur2@exemple.tn",
   "full_name": "Nizar Jlassi",
   "phone": "98765432",
-  "role": "carrier"
+  "role": "carrier",
+  "is_active": true
 }
 ```
 
@@ -239,9 +243,23 @@ Réponse `200` :
   "email": "livreur2@exemple.tn",
   "full_name": "Nizar Jlassi",
   "phone": "98000111",
-  "role": "carrier"
+  "role": "carrier",
+  "is_active": true
 }
 ```
+
+## `PUT /users/{id}/active`
+
+Active ou désactive un compte (admin, pas son propre compte). Un compte désactivé ne peut plus se connecter.
+
+```bash
+curl -X PUT "$API/users/8046/active" \
+  -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' \
+  -d '{ "active": false }'
+```
+
+Réponse : `204`, sans contenu.
 
 ## `PUT /users/{id}/password`
 

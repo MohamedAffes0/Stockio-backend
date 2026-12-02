@@ -9,18 +9,22 @@ use super::{
 use crate::auth::models::Credentials;
 
 pub async fn find_profile(pool: &PgPool, id: i64) -> sqlx::Result<Option<UserProfile>> {
-    sqlx::query_as("SELECT id, email, full_name, phone, role FROM users WHERE id = $1")
-        .bind(id)
-        .fetch_optional(pool)
-        .await
+    sqlx::query_as(
+        "SELECT id, email, full_name, phone, role, is_active FROM users WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await
 }
 
-/// Data needed to check a login.
+/// Data needed to check a login. Returns `None` for unknown or inactive accounts.
 pub async fn find_credentials(pool: &PgPool, email: &str) -> sqlx::Result<Option<Credentials>> {
-    sqlx::query_as("SELECT id, password_hash, role FROM users WHERE email = $1")
-        .bind(email)
-        .fetch_optional(pool)
-        .await
+    sqlx::query_as(
+        "SELECT id, password_hash, role FROM users WHERE email = $1 AND is_active = true",
+    )
+    .bind(email)
+    .fetch_optional(pool)
+    .await
 }
 
 /// One page of users ordered by id, optionally filtered by role and search.
@@ -33,7 +37,7 @@ pub async fn list(
     offset: i64,
 ) -> sqlx::Result<Vec<AdminUserRow>> {
     sqlx::query_as(
-        "SELECT u.id, u.email, u.full_name, u.phone, u.role,
+        "SELECT u.id, u.email, u.full_name, u.phone, u.role, u.is_active,
                 c.company_name, c.vehicle_type::text AS vehicle_type, c.zone::text AS zone
             FROM users u
             LEFT JOIN carriers c ON c.user_id = u.id
@@ -91,7 +95,7 @@ pub async fn insert(
     let created: UserProfile = sqlx::query_as(
         "INSERT INTO users (email, password_hash, role, full_name, phone)
             VALUES ($1, $2, $3, $4, $5)
-            RETURNING id, email, full_name, phone, role",
+            RETURNING id, email, full_name, phone, role, is_active",
     )
     .bind(email)
     .bind(password_hash)
@@ -140,7 +144,7 @@ pub async fn update(
 ) -> sqlx::Result<Option<UserProfile>> {
     sqlx::query_as(
         "UPDATE users SET email = $2, full_name = $3, phone = $4 WHERE id = $1
-            RETURNING id, email, full_name, phone, role",
+            RETURNING id, email, full_name, phone, role, is_active",
     )
     .bind(id)
     .bind(email)
@@ -162,6 +166,16 @@ pub async fn set_password_hash(pool: &PgPool, id: i64, hash: &str) -> sqlx::Resu
     let result = sqlx::query("UPDATE users SET password_hash = $2 WHERE id = $1")
         .bind(id)
         .bind(hash)
+        .execute(pool)
+        .await?;
+    Ok(result.rows_affected() == 1)
+}
+
+/// Activates or deactivates an account. Returns `false` if the user does not exist.
+pub async fn set_active(pool: &PgPool, id: i64, active: bool) -> sqlx::Result<bool> {
+    let result = sqlx::query("UPDATE users SET is_active = $2 WHERE id = $1")
+        .bind(id)
+        .bind(active)
         .execute(pool)
         .await?;
     Ok(result.rows_affected() == 1)

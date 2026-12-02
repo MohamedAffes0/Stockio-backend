@@ -8,7 +8,7 @@ use axum::{
 use sqlx::PgPool;
 
 use super::{
-    dtos::{ChangePasswordRequest, UpdateUserRequest},
+    dtos::{ChangePasswordRequest, SetActiveRequest, UpdateUserRequest},
     models::{Role, UserProfile},
     repository,
     validation::{hash_new_password, required, valid_email},
@@ -104,6 +104,44 @@ pub async fn change_password(
 
     let hash = hash_new_password(request.new_password).await?;
     let updated = repository::set_password_hash(&pool, id, &hash)
+        .await
+        .map_err(database_error)?;
+    if !updated {
+        return Err(StatusCode::NOT_FOUND);
+    }
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `PUT /users/{id}/active`: activates or deactivates an account (admin, not own).
+#[cfg_attr(
+    feature = "openapi",
+    utoipa::path(
+        put,
+        path = "/users/{id}/active",
+        tag = "Users",
+        params(("id" = i64, Path, description = "User id")),
+        request_body = SetActiveRequest,
+        security(("bearer_auth" = [])),
+        responses(
+            (status = 204, description = "Status updated"),
+            (status = 401, description = "Missing or invalid access token"),
+            (status = 403, description = "Not an admin, or own account"),
+            (status = 404, description = "Unknown user"),
+            (status = 500, description = "Internal error")
+        )
+    )
+)]
+pub async fn set_active(
+    State(pool): State<PgPool>,
+    user: AuthenticatedUser,
+    Path(id): Path<i64>,
+    Json(request): Json<SetActiveRequest>,
+) -> Result<StatusCode, StatusCode> {
+    user.require(Role::Admin)?;
+    if user.user_id == id {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    let updated = repository::set_active(&pool, id, request.active)
         .await
         .map_err(database_error)?;
     if !updated {

@@ -52,7 +52,8 @@ Accès : **P** public, **U** utilisateur connecté, **C** client, **L** livreur,
 | `GET /users` (`role`, `q`, `limit`, `offset`) | A | liste avec détails livreurs ; `q` cherche dans le nom, l'e-mail et le téléphone |
 | `GET /users/counts` | A | nombre d'utilisateurs par rôle |
 | `POST /users` | A | création |
-| `GET`, `PUT /users/{id}` · `PUT /users/{id}/password` | A ou soi-même | compte, mot de passe |
+| `GET`, `PUT /users/{id}` · `PUT /users/{id}/password` | A ou soi-même | compte, mot de passe ; les réponses incluent `is_active` |
+| `PUT /users/{id}/active` `{ active }` | A | activer ou désactiver (pas son propre compte) |
 | `DELETE /users/{id}` | A | suppression (pas son propre compte) |
 | `GET`, `PUT /clients/me` | C | profil client (facultatif) |
 | `GET /carriers` | A | livreurs (`zone`, `vehicle_type`, `q`), avec leurs livraisons en cours |

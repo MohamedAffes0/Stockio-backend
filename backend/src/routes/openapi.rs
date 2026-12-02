@@ -114,6 +114,7 @@ use crate::{
         user_routes::get_user,
         account_routes::update_user,
         account_routes::change_password,
+        account_routes::set_active,
         account_routes::delete_user,
     ),
     modifiers(&BearerAuth)

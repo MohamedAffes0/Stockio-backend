@@ -76,3 +76,9 @@ pub struct ChangePasswordRequest {
     pub current_password: Option<String>,
     pub new_password: String,
 }
+
+#[derive(Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SetActiveRequest {
+    pub active: bool,
+}

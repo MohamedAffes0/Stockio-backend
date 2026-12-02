@@ -212,6 +212,7 @@ pub fn router() -> Router<AppState> {
                 .delete(account_routes::delete_user),
         )
         .route("/users/{id}/password", put(account_routes::change_password))
+        .route("/users/{id}/active", put(account_routes::set_active))
 }
 
 /// Swagger UI at `/swagger-ui`, only built with the `openapi` feature.
