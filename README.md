@@ -27,7 +27,7 @@ cargo run                         # production
 cargo run --features openapi      # avec Swagger UI sur /swagger-ui
 ```
 
-**Avec Docker** (depuis le dossier parent, qui contient `stockio-app`, `Stockio-frontend` et `Stockio-ml` avec ses modèles entraînés) :
+**Avec Docker** (depuis le dossier parent, qui contient `Stockio-backend`, `Stockio-frontend` et `Stockio-ml` avec ses modèles entraînés) :
 
 ```bash
 cp .env.example .env              # puis remplir
